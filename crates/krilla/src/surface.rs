@@ -29,6 +29,7 @@ use crate::interchange::tagging::{
     ContentTag, Identifier, PageTagIdentifier, XObjectTagIdentifier,
 };
 use crate::num::NormalizedF32;
+use crate::optional_content::OptionalContentGroupId;
 use crate::paint::{InnerPaint, Paint};
 #[cfg(feature = "pdf")]
 use crate::pdf::PdfDocument;
@@ -285,10 +286,6 @@ impl<'a> Surface<'a> {
     }
 
     /// Start a new variable text marked section.
-    ///
-    /// # Panics
-    /// Panics if a tagged/marked section has already been started (either via this function or via
-    /// [`Surface::start_tagged`]).
     pub fn start_variable_text(&mut self) {
         self.bd.get_mut().active_variable_text = true;
         self.bd.get_mut().start_marked_content(Name(b"Tx"));
@@ -301,6 +298,46 @@ impl<'a> Surface<'a> {
     pub fn end_variable_text(&mut self) {
         self.bd.get_mut().end_marked_content();
         self.bd.get_mut().active_variable_text = false;
+    }
+
+    /// Start a marked-content section with an arbitrary tag name.
+    ///
+    /// This writes the plain `/<name> BMC` form and is independent of tagged PDF: unlike
+    /// [`start_tagged`](Self::start_tagged) it needs no structure tree, and the section has no
+    /// marked-content identifier tying it to one. `name` is escaped as a PDF name, so any string
+    /// can be passed.
+    ///
+    /// Marked-content sections may nest.
+    pub fn start_marked_content(&mut self, name: &str) {
+        self.bd
+            .get_mut()
+            .start_marked_content(pdf_writer::Name(name.as_bytes()));
+    }
+
+    /// End the innermost marked-content section.
+    ///
+    /// # Panics
+    /// Panics if no marked-content section has been started.
+    pub fn end_marked_content(&mut self) {
+        self.bd.get_mut().end_marked_content();
+    }
+
+    /// Start marking content as belonging to the optional content group `id`.
+    ///
+    /// This writes the `/OC /<name> BDC` form. A viewer that supports optional content lets the
+    /// user hide the group's content; one that does not shows it unconditionally.
+    ///
+    /// Optional content sections may nest.
+    pub fn start_optional_content(&mut self, id: OptionalContentGroupId) {
+        self.bd.get_mut().start_optional_content(id.0);
+    }
+
+    /// End the innermost optional content section.
+    ///
+    /// # Panics
+    /// Panics if no marked-content section has been started.
+    pub fn end_optional_content(&mut self) {
+        self.bd.get_mut().end_marked_content();
     }
 
     fn outline_glyphs(
@@ -576,7 +613,7 @@ impl<'a> Surface<'a> {
     fn pop_sub_builder(&mut self) -> Stream {
         let builder = self.bd.pop();
 
-        if builder.active_marked_content {
+        if builder.active_marked_content > 0 {
             panic!("can't pop a layer while marked content inside of it is still active");
         }
 
@@ -719,7 +756,7 @@ impl Drop for Surface<'_> {
 
         assert!(self.bd.sub_builders.is_empty());
         assert!(self.push_instructions.is_empty());
-        assert!(!root_builder.active_marked_content);
+        assert_eq!(root_builder.active_marked_content, 0);
 
         (self.finish_fn)(root_builder.finish(self.sc), num_mcids)
     }
@@ -780,7 +817,7 @@ impl Builders {
     fn has_active_marked_content(&self) -> bool {
         std::iter::once(&self.root_builder)
             .chain(&self.sub_builders)
-            .any(|b| b.active_marked_content)
+            .any(|b| b.active_marked_content > 0)
     }
 }
 

@@ -172,6 +172,35 @@ impl Resource for Font {
     }
 }
 
+/// A property list referenced by name from a `BDC` operator instead of written inline. The only
+/// one krilla needs is an optional content group, for the `/OC /<name> BDC` form.
+#[derive(Debug, Eq, PartialEq, Hash, Clone)]
+pub(crate) struct Properties(Ref);
+
+impl Resource for Properties {
+    fn new(ref_: Ref) -> Self {
+        Self(ref_)
+    }
+
+    fn get_ref(&self) -> Ref {
+        self.0
+    }
+
+    fn get_dict<'a>(resources: &'a mut writers::Resources) -> Dict<'a> {
+        // `resources.properties()` is typed to `PropertyList` values, not the plain refs that a
+        // resource dictionary holds.
+        resources.insert(Name(b"Properties")).dict()
+    }
+
+    fn get_prefix() -> &'static str {
+        "oc"
+    }
+
+    fn get_mapper(b: &mut ResourceDictionaryBuilder) -> &mut ResourceMapper<Properties> {
+        &mut b.properties
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct ResourceDictionaryBuilder {
     pub(crate) color_spaces: ResourceMapper<ColorSpace>,
@@ -189,6 +218,7 @@ pub(crate) struct ResourceDictionaryBuilder {
     // Whether this resource dictionary is optional and it should not be written
     // at all if its resource entries are empty.
     pub(crate) optional: bool,
+    pub(crate) properties: ResourceMapper<Properties>,
 }
 
 impl ResourceDictionaryBuilder {
@@ -206,6 +236,7 @@ impl ResourceDictionaryBuilder {
             fonts: ResourceMapper::new(),
             prefix,
             optional: false,
+            properties: ResourceMapper::new(),
         }
     }
 
@@ -232,6 +263,7 @@ impl ResourceDictionaryBuilder {
             fonts: self.fonts.into_resource_list(),
             prefix: self.prefix,
             optional: self.optional,
+            properties: self.properties.into_resource_list(),
         }
     }
 }
@@ -247,6 +279,7 @@ pub(crate) struct ResourceDictionary {
 
     pub(crate) prefix: &'static str,
     pub(crate) optional: bool,
+    pub(crate) properties: ResourceList<Properties>,
 }
 
 impl Default for ResourceDictionary {
@@ -260,6 +293,7 @@ impl Default for ResourceDictionary {
             fonts: ResourceList::empty(),
             prefix: "",
             optional: false,
+            properties: ResourceList::empty(),
         }
     }
 }
@@ -281,7 +315,8 @@ impl ResourceDictionary {
             || self.patterns.len() > 0
             || self.x_objects.len() > 0
             || self.shadings.len() > 0
-            || self.fonts.len() > 0;
+            || self.fonts.len() > 0
+            || self.properties.len() > 0;
 
         if self.optional && !has_resource_entries {
             // This resource dictionary is empty and nothing should be written at all,
@@ -317,6 +352,7 @@ impl ResourceDictionary {
         write_resource_type::<XObject>(&mut resources, &self.x_objects, rd_prefix);
         write_resource_type::<Shading>(&mut resources, &self.shadings, rd_prefix);
         write_resource_type::<Font>(&mut resources, &self.fonts, rd_prefix);
+        write_resource_type::<Properties>(&mut resources, &self.properties, rd_prefix);
         parent.set_resources(resources_ref);
     }
 }
