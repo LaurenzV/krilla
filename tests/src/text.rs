@@ -7,7 +7,7 @@ use krilla::{Data, Document};
 use krilla_macros::{snapshot, visreg};
 
 use crate::{
-    blue_fill, blue_stroke, red_fill, red_stroke, stops_with_3_solid_1, CANTARELL_VAR,
+    blue_fill, blue_stroke, red_fill, red_stroke, settings_1, stops_with_3_solid_1, CANTARELL_VAR,
     LATIN_MODERN_ROMAN, LIBERTINUS_SERIF, NOTO_COLOR_EMOJI_COLR, NOTO_SANS, NOTO_SANS_ARABIC,
     NOTO_SANS_CJK, NOTO_SANS_DEVANAGARI, NOTO_SANS_VAR, TWITTER_COLOR_EMOJI,
 };
@@ -414,6 +414,57 @@ fn text_mixed_ttf_ebdt_font(surface: &mut Surface) {
         false,
         TextDirection::Auto,
     );
+}
+
+// The .notdef glyph of characters that a CID font lacks preserves each character's
+// text via `/ActualText` rather than writing a shared CID 0 entry in the ToUnicode CMap,
+// for TrueType and CFF fonts alike.
+#[test]
+fn text_notdef_glyph_keeps_its_text() {
+    for font_data in [NOTO_SANS.clone(), LATIN_MODERN_ROMAN.clone()] {
+        for sample in ["你", "a你好"] {
+            let mut document = Document::new_with(settings_1());
+            let mut page = document.start_page();
+            let mut surface = page.surface();
+
+            surface.draw_text(
+                Point::from_xy(0.0, 50.0),
+                Font::new(font_data.clone(), 0).unwrap(),
+                16.0,
+                sample,
+                false,
+                TextDirection::Auto,
+            );
+
+            surface.finish();
+            page.finish();
+            let pdf = document.finish().unwrap();
+
+            // CID 0 must stay out of the ToUnicode bfchar/bfrange mappings
+            // (only `<0000> <FFFF>` in `begincodespacerange` is expected).
+            let pdf_text = String::from_utf8_lossy(&pdf);
+            assert!(
+                !pdf_text
+                    .lines()
+                    .any(|line| line.starts_with("<0000> ") && line != "<0000> <FFFF>"),
+                "unexpected CID 0 ToUnicode entry for sample {sample:?}"
+            );
+
+            // Each missing character gets its own /ActualText span (UTF-16BE with BOM).
+            let ni = b"/ActualText <FEFF4F60>";
+            assert!(
+                pdf.windows(ni.len()).any(|w| w == ni),
+                "missing /ActualText for 你 in sample {sample:?}"
+            );
+            if sample.contains('好') {
+                let hao = b"/ActualText <FEFF597D>";
+                assert!(
+                    pdf.windows(hao.len()).any(|w| w == hao),
+                    "missing /ActualText for 好 in sample {sample:?}"
+                );
+            }
+        }
+    }
 }
 
 // See https://github.com/typst/typst/pull/5420#issuecomment-2768899483.
