@@ -172,13 +172,80 @@ endobj
 
 9 0 obj
 <<
-  /Length 2101
+  /Length 2626
   /Type /Metadata
   /Subtype /XML
   /AF [5 0 R]
 >>
 stream
-<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"  xmlns:xmp="http://ns.adobe.com/xap/1.0/"  xmlns:stEvt="http://ns.adobe.com/xap/1.0/sType/ResourceEvent#"  xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"  xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"  xmlns:pdf="http://ns.adobe.com/pdf/1.3/"  xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"  xmlns:ex="http://example.com/xmp/address#"  xmlns:tdm="http://www.w3.org/ns/tdmrep/" ><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Address book</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><xmp:ModifyDate>2024-11-08T22:23:18+01:12</xmp:ModifyDate><xmp:CreateDate>2024-11-08T22:23:18+01:12</xmp:CreateDate><xmpMM:History><rdf:Seq><rdf:li rdf:parseType="Resource"><stEvt:action>saved</stEvt:action><stEvt:when>2024-11-08T22:23:18+01:12</stEvt:when><stEvt:instanceID>3FKDJRfmFGWS0xW5gAJHyA==_source</stEvt:instanceID></rdf:li><rdf:li rdf:parseType="Resource"><stEvt:action>converted</stEvt:action><stEvt:when>2024-11-08T22:23:18+01:12</stEvt:when><stEvt:instanceID>3FKDJRfmFGWS0xW5gAJHyA==_source</stEvt:instanceID></rdf:li></rdf:Seq></xmpMM:History><ex:kind>private</ex:kind><ex:addresses><rdf:Seq><rdf:li rdf:parseType="Resource"><ex:street>Main Street 1</ex:street><ex:city>Berlin</ex:city></rdf:li></rdf:Seq></ex:addresses><ex:ratio>16/9</ex:ratio><dc:rights><rdf:Alt><rdf:li xml:lang="x-default">CC-BY</rdf:li></rdf:Alt></dc:rights><tdm:reservation>1</tdm:reservation><pdfaid:part>4</pdfaid:part><pdfaid:rev>2020</pdfaid:rev><pdfaid:conformance>F</pdfaid:conformance><xmpTPg:NPages>1</xmpTPg:NPages><dc:format>application/pdf</dc:format><xmpMM:InstanceID>3FKDJRfmFGWS0xW5gAJHyA==</xmpMM:InstanceID><xmpMM:DocumentID>3FKDJRfmFGWS0xW5gAJHyA==</xmpMM:DocumentID><xmpMM:RenditionClass>proof</xmpMM:RenditionClass><pdf:PDFVersion>2.0</pdf:PDFVersion></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>
+<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer">
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:Description rdf:about=""
+      xmlns:dc="http://purl.org/dc/elements/1.1/"
+      xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+      xmlns:stEvt="http://ns.adobe.com/xap/1.0/sType/ResourceEvent#"
+      xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+      xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"
+      xmlns:pdf="http://ns.adobe.com/pdf/1.3/"
+      xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"
+      xmlns:ex="http://example.com/xmp/address#"
+      xmlns:tdm="http://www.w3.org/ns/tdmrep/">
+      <dc:title>
+        <rdf:Alt>
+          <rdf:li xml:lang="x-default">Address book</rdf:li>
+        </rdf:Alt>
+      </dc:title>
+      <dc:language>
+        <rdf:Bag>
+          <rdf:li>en</rdf:li>
+        </rdf:Bag>
+      </dc:language>
+      <xmp:ModifyDate>2024-11-08T22:23:18+01:12</xmp:ModifyDate>
+      <xmp:CreateDate>2024-11-08T22:23:18+01:12</xmp:CreateDate>
+      <xmpMM:History>
+        <rdf:Seq>
+          <rdf:li rdf:parseType="Resource">
+            <stEvt:action>saved</stEvt:action>
+            <stEvt:when>2024-11-08T22:23:18+01:12</stEvt:when>
+            <stEvt:instanceID>3FKDJRfmFGWS0xW5gAJHyA==_source</stEvt:instanceID>
+          </rdf:li>
+          <rdf:li rdf:parseType="Resource">
+            <stEvt:action>converted</stEvt:action>
+            <stEvt:when>2024-11-08T22:23:18+01:12</stEvt:when>
+            <stEvt:instanceID>3FKDJRfmFGWS0xW5gAJHyA==_source</stEvt:instanceID>
+          </rdf:li>
+        </rdf:Seq>
+      </xmpMM:History>
+      <ex:kind>private</ex:kind>
+      <ex:addresses>
+        <rdf:Seq>
+          <rdf:li rdf:parseType="Resource">
+            <ex:street>Main Street 1</ex:street>
+            <ex:city>Berlin</ex:city>
+          </rdf:li>
+        </rdf:Seq>
+      </ex:addresses>
+      <ex:ratio>16/9</ex:ratio>
+      <dc:rights>
+        <rdf:Alt>
+          <rdf:li xml:lang="x-default">CC-BY</rdf:li>
+        </rdf:Alt>
+      </dc:rights>
+      <tdm:reservation>1</tdm:reservation>
+      <pdfaid:part>4</pdfaid:part>
+      <pdfaid:rev>2020</pdfaid:rev>
+      <pdfaid:conformance>F</pdfaid:conformance>
+      <xmpTPg:NPages>1</xmpTPg:NPages>
+      <dc:format>application/pdf</dc:format>
+      <xmpMM:InstanceID>3FKDJRfmFGWS0xW5gAJHyA==</xmpMM:InstanceID>
+      <xmpMM:DocumentID>3FKDJRfmFGWS0xW5gAJHyA==</xmpMM:DocumentID>
+      <xmpMM:RenditionClass>proof</xmpMM:RenditionClass>
+      <pdf:PDFVersion>2.0</pdf:PDFVersion>
+    </rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="r"?>
 endstream
 endobj
 
@@ -210,7 +277,7 @@ xref
 0000000662 00000 n
 0000006233 00000 n
 0000007007 00000 n
-0000009211 00000 n
+0000009736 00000 n
 trailer
 <<
   /Size 11
@@ -218,5 +285,5 @@ trailer
   /ID [(3FKDJRfmFGWS0xW5gAJHyA==) (3FKDJRfmFGWS0xW5gAJHyA==)]
 >>
 startxref
-9420
+9945
 %%EOF

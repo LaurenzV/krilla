@@ -62,6 +62,11 @@ fn metadata_full_with_xmp(document: &mut Document) {
     metadata_impl(document);
 }
 
+#[snapshot(document, settings_34)]
+fn metadata_full_with_xmp_pretty_false(document: &mut Document) {
+    metadata_impl(document);
+}
+
 #[snapshot(document, settings_5)]
 fn metadata_version_id(document: &mut Document) {
     let metadata = Metadata::new().version_id("1.2.3".to_string());

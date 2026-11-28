@@ -1199,6 +1199,13 @@ pub fn settings_33() -> SerializeSettings {
     }
 }
 
+pub fn settings_34() -> SerializeSettings {
+    SerializeSettings {
+        pretty: false,
+        ..settings_5()
+    }
+}
+
 pub fn metadata_1() -> Metadata {
     Metadata::new()
         .language("en".to_string())
