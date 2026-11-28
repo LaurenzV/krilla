@@ -1,7 +1,7 @@
 use pdf_writer::{Chunk, Finish, Name, Pdf, Ref, Str, TextStr};
 use std::collections::HashMap;
 use std::sync::OnceLock;
-use xmp_writer::{RenditionClass, XmpWriter};
+use xmp_writer::{RenditionClass, Settings, XmpWriter};
 
 use crate::configure::{PdfVersion, ValidationError};
 use crate::error::{KrillaError, KrillaResult};
@@ -180,7 +180,9 @@ impl ChunkContainer {
             instance_id.clone()
         };
 
-        let mut xmp = XmpWriter::new();
+        let mut xmp = XmpWriter::with_settings(Settings {
+            pretty: sc.serialize_settings().pretty,
+        });
         if let Some(metadata) = &self.metadata {
             metadata
                 .serialize_xmp_metadata(&mut xmp, sc, &instance_id)

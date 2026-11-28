@@ -54,7 +54,7 @@ tiny-skia = "0.12.0"
 tiny-skia-path = "0.12.0"
 usvg = "0.47.0"
 xmlwriter = "0.1.0"
-xmp-writer = { git = "https://github.com/typst/xmp-writer", rev = "9498ae2b2ab874c11c22edb9e393470584e419c8" }
+xmp-writer = { git = "https://github.com/LaurenzV/xmp-writer", branch = "pretty" }
 yoke = { version = "0.8.0", features = ["derive"] }
 png = "0.18.1"
 zune-jpeg = "0.5.5"
