@@ -2551,7 +2551,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 [[package]]
 name = "xmp-writer"
 version = "0.3.3"
-source = "git+https://github.com/LaurenzV/xmp-writer?branch=pretty#a7be4a596d1c43f032b27ca1ded958b33c8cc038"
+source = "git+https://github.com/LaurenzV/xmp-writer?rev=a7be4a596d1c43f032b27ca1ded958b33c8cc038#a7be4a596d1c43f032b27ca1ded958b33c8cc038"
 
 [[package]]
 name = "yansi"
