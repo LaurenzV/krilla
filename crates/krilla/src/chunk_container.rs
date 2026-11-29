@@ -333,6 +333,10 @@ impl ChunkContainer {
 
         catalog.finish();
 
+        // Note that the list of validators here contains only the ones the file
+        // actually conforms with.
+        let validators = sc.seal_validation(pdf.limits(), remapped_ref);
+
         if let Some(meta_ref) = meta_ref {
             let extension_schemas = self
                 .metadata

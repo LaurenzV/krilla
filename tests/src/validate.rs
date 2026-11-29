@@ -2,7 +2,9 @@ use krilla::action::{ActionFieldFilter, LinkAction, ResetFormAction};
 use krilla::annotation::{Annotation, LinkAnnotation, Target};
 use krilla::color::{rgb, separation};
 use krilla::configure::validate::VersionedFeature;
-use krilla::configure::{Accessibility, ConfigurationBuilder, PdfVersion, ValidationError};
+use krilla::configure::{
+    Accessibility, Archival, ConfigurationBuilder, PdfVersion, ValidationError,
+};
 use krilla::embed::EmbedError;
 use krilla::error::KrillaError;
 use krilla::form::{FieldTree, FormField};
@@ -21,11 +23,11 @@ use krilla_macros::snapshot;
 use crate::embed::{embedded_file_impl, file_1};
 use crate::metadata::{custom_metadata, datetime};
 use crate::{
-    blue_fill, cmyk_fill, dummy_text_with_spans, green_fill, load_jpg_image, load_png_image, loc,
-    metadata_1, metadata_2, rect_to_path, red_fill, settings_1, settings_13, settings_15,
-    settings_17, settings_19, settings_20, settings_23, settings_24, settings_26, settings_32,
-    settings_33, settings_7, settings_8, settings_9, square_stream, stops_with_2_solid_1,
-    validation_errors, youtube_link, NOTO_SANS,
+    blue_fill, check_snapshot, cmyk_fill, dummy_text_with_spans, green_fill, load_jpg_image,
+    load_png_image, loc, metadata_1, metadata_2, rect_to_path, red_fill, settings_1, settings_13,
+    settings_15, settings_17, settings_19, settings_20, settings_23, settings_24, settings_26,
+    settings_32, settings_33, settings_7, settings_8, settings_9, square_stream,
+    stops_with_2_solid_1, validation_errors, youtube_link, NOTO_SANS,
 };
 use crate::{Document, SerializeSettings};
 
@@ -1330,6 +1332,152 @@ fn validate_multi_validator_ua1_prohibits_missing_outline() {
         validation_errors(document.finish()),
         vec![ValidationError::MissingDocumentOutline]
     );
+}
+
+fn relaxed_document() -> Document {
+    let mut document = Document::new_with(SerializeSettings {
+        configuration: ConfigurationBuilder::new()
+            .with_archival_validator(Archival::A3_A)
+            .with_accessibility_validator(Accessibility::UA1)
+            .finish()
+            .unwrap(),
+        ..settings_1()
+    });
+    document.set_tag_tree(TagTree::new());
+    document
+}
+
+fn check_relaxed_snapshot(
+    name: &str,
+    document: Document,
+    expected: &[(ValidationError, Option<Archival>, Option<Accessibility>)],
+) {
+    let (pdf, report) = document.finish_relaxed().unwrap();
+    let report = report
+        .into_iter()
+        .map(|(e, v)| (e, v.archival(), v.accessibility()))
+        .collect::<Vec<_>>();
+    assert_eq!(report, expected);
+    check_snapshot(name, &pdf, true);
+}
+
+#[test]
+fn relaxed_success_snapshot() {
+    let mut document = relaxed_document();
+    document.set_metadata(metadata_2());
+    document.set_outline(Outline::new());
+    check_relaxed_snapshot("relaxed_success", document, &[]);
+}
+
+#[test]
+fn relaxed_ua_failure_preserves_pdfa_snapshot() {
+    let mut document = relaxed_document();
+    document.set_metadata(metadata_2());
+    check_relaxed_snapshot(
+        "relaxed_ua_failure_preserves_pdfa",
+        document,
+        &[(
+            ValidationError::MissingDocumentOutline,
+            None,
+            Some(Accessibility::UA1),
+        )],
+    );
+}
+
+#[test]
+fn relaxed_pdfa_failure_snapshot() {
+    let mut document = relaxed_document();
+    document.set_metadata(
+        Metadata::new()
+            .title("Test Document".to_string())
+            .creation_date(DateTime::new(2001)),
+    );
+    document.set_outline(Outline::new());
+    check_relaxed_snapshot(
+        "relaxed_pdfa_failure",
+        document,
+        &[(
+            ValidationError::NoDocumentLanguage,
+            Some(Archival::A3_A),
+            None,
+        )],
+    );
+}
+
+#[test]
+fn relaxed_both_failures_snapshot() {
+    let mut document = relaxed_document();
+    document.set_metadata(
+        Metadata::new()
+            .title("Test Document".to_string())
+            .creation_date(DateTime::new(2001)),
+    );
+    check_relaxed_snapshot(
+        "relaxed_both_failures",
+        document,
+        &[
+            (
+                ValidationError::MissingDocumentOutline,
+                None,
+                Some(Accessibility::UA1),
+            ),
+            (
+                ValidationError::NoDocumentLanguage,
+                Some(Archival::A3_A),
+                None,
+            ),
+        ],
+    );
+}
+
+#[test]
+fn relaxed_shared_failure_snapshot() {
+    let mut document = Document::new_with(SerializeSettings {
+        configuration: ConfigurationBuilder::new()
+            .with_archival_validator(Archival::A3_A)
+            .with_accessibility_validator(Accessibility::UA1)
+            .finish()
+            .unwrap(),
+        ..settings_1()
+    });
+    document.set_metadata(metadata_2());
+    document.set_outline(Outline::new());
+    check_relaxed_snapshot(
+        "relaxed_shared_failure",
+        document,
+        &[(
+            ValidationError::MissingTagging,
+            Some(Archival::A3_A),
+            Some(Accessibility::UA1),
+        )],
+    );
+}
+
+#[test]
+fn relaxed_limit_failure() {
+    let mut document = relaxed_document();
+    document.set_metadata(metadata_2().creator("A".repeat(32768)));
+    document.set_outline(Outline::new());
+
+    let (pdf, report) = document.finish_relaxed().unwrap();
+    let report = report
+        .into_iter()
+        .map(|(e, v)| (e, v.archival(), v.accessibility()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        report,
+        [(ValidationError::TooLongString, Some(Archival::A3_A), None)]
+    );
+
+    let pdf = String::from_utf8_lossy(&pdf);
+    assert!(!pdf.contains("pdfaid:part"));
+    assert!(pdf.contains("pdfuaid:part"));
+}
+
+#[test]
+fn relaxed_without_validators_snapshot() {
+    let document = Document::new_with(settings_1());
+    check_relaxed_snapshot("relaxed_without_validators_without_xmp", document, &[]);
 }
 
 #[snapshot(document, settings_32)]

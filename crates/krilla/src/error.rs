@@ -7,7 +7,7 @@ use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 use std::sync::Arc;
 
-use crate::configure::{ValidationError, Validators};
+use crate::configure::ValidationReport;
 #[cfg(feature = "raster-images")]
 use crate::graphics::image::Image;
 use crate::interchange::metadata::xmp::XmpError;
@@ -25,11 +25,12 @@ pub type KrillaResult<T> = Result<T, KrillaError>;
 pub enum KrillaError {
     /// An error while attempting to embed a font.
     Font(Font, String),
-    /// A list of validation errors. Can only occur if you set the `validator` in
-    /// the [`SerializeSettings`] to something else than the dummy validator.
+    /// A list of validation errors. Can only occur if you configure a validator in
+    /// the [`SerializeSettings`] and export with [`Document::finish`].
     ///
     /// [`SerializeSettings`]: crate::SerializeSettings
-    Validation(Vec<(ValidationError, Validators)>),
+    /// [`Document::finish`]: crate::Document::finish
+    Validation(ValidationReport),
     /// A hard limit of the selected PDF version was exceeded.
     Limit(LimitError),
     /// The same destination name has been associated with two different destinations,
