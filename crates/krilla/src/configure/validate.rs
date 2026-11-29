@@ -11,7 +11,9 @@
 //! - For aspects that are out of control of krilla and dependent on the input, krilla will perform
 //!   a validation that the input is compatible with the standard. krilla will record all violations,
 //!   and when calling `document.finish()`, in case there is at least one violation, krilla will
-//!   return them as an error, instead of returning the finished document. See [`ValidationError`].
+//!   return them as an error, instead of returning the finished document. Alternatively,
+//!   `document.finish_relaxed()` returns the document together with the violations, and only
+//!   claims conformance with the standards that were not violated. See [`ValidationError`].
 //! - Finally, some standards have requirements that cannot possibly be validated by krilla, as
 //!   they are semantic in nature. It is upon you, as a user of that library, to ensure that those
 //!   requirements are fulfilled. Therefore, while krilla tries to make it as easy as possible
@@ -202,6 +204,9 @@ pub struct Validators {
     ua: Option<Accessibility>,
 }
 
+/// Validation errors and the validators that prohibit them.
+pub type ValidationReport = Vec<(ValidationError, Validators)>;
+
 impl Validators {
     /// Returns a filtered `Validators` containing only validators that prohibit the given error,
     /// or `None` if no validator prohibits it.
@@ -231,6 +236,16 @@ impl Validators {
     /// Returns the PDF/UA accessibility validator, if set.
     pub fn accessibility(self) -> Option<Accessibility> {
         self.ua
+    }
+
+    pub(crate) fn remove(&mut self, other: Self) {
+        if other.a.is_some() {
+            self.a = None;
+        }
+
+        if other.ua.is_some() {
+            self.ua = None;
+        }
     }
 
     /// Whether the font must supply valid Unicode code points for each of the
