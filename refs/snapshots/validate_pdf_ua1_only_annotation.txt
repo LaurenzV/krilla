@@ -105,6 +105,24 @@ endobj
 >>
 endobj
 
+12 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+  /Metadata 11 0 R
+  /Lang (en)
+  /StructTreeRoot 3 0 R
+  /MarkInfo <<
+    /Marked true
+    /Suspects false
+  >>
+  /ViewerPreferences <<
+    /DisplayDocTitle true
+  >>
+  /Outlines 2 0 R
+>>
+endobj
+
 11 0 obj
 <<
   /Length 1140
@@ -145,24 +163,6 @@ stream
 endstream
 endobj
 
-12 0 obj
-<<
-  /Type /Catalog
-  /Pages 1 0 R
-  /Metadata 11 0 R
-  /Lang (en)
-  /StructTreeRoot 3 0 R
-  /MarkInfo <<
-    /Marked true
-    /Suspects false
-  >>
-  /ViewerPreferences <<
-    /DisplayDocTitle true
-  >>
-  /Outlines 2 0 R
->>
-endobj
-
 xref
 0 13
 0000000000 65535 f
@@ -176,8 +176,8 @@ xref
 0000000845 00000 n
 0000000989 00000 n
 0000001041 00000 n
+0000001329 00000 n
 0000001088 00000 n
-0000002318 00000 n
 trailer
 <<
   /Size 13

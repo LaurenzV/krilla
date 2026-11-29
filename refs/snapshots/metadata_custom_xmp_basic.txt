@@ -41,6 +41,14 @@ endobj
 >>
 endobj
 
+7 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+  /Metadata 6 0 R
+>>
+endobj
+
 6 0 obj
 <<
   /Length 1928
@@ -103,14 +111,6 @@ stream
 endstream
 endobj
 
-7 0 obj
-<<
-  /Type /Catalog
-  /Pages 1 0 R
-  /Metadata 6 0 R
->>
-endobj
-
 xref
 0 8
 0000000000 65535 f
@@ -119,8 +119,8 @@ xref
 0000000142 00000 n
 0000000257 00000 n
 0000000309 00000 n
+0000000480 00000 n
 0000000408 00000 n
-0000002425 00000 n
 trailer
 <<
   /Size 8

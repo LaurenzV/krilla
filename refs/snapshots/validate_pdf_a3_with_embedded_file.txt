@@ -113,6 +113,22 @@ endobj
 >>
 endobj
 
+12 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+  /Metadata 11 0 R
+  /OutputIntents 3 0 R
+  /Lang (en)
+  /Names <<
+    /EmbeddedFiles <<
+      /Names [(emojis.txt) 6 0 R]
+    >>
+  >>
+  /AF [6 0 R]
+>>
+endobj
+
 11 0 obj
 <<
   /Length 5028
@@ -222,22 +238,6 @@ stream
 endstream
 endobj
 
-12 0 obj
-<<
-  /Type /Catalog
-  /Pages 1 0 R
-  /Metadata 11 0 R
-  /OutputIntents 3 0 R
-  /Lang (en)
-  /Names <<
-    /EmbeddedFiles <<
-      /Names [(emojis.txt) 6 0 R]
-    >>
-  >>
-  /AF [6 0 R]
->>
-endobj
-
 xref
 0 13
 0000000000 65535 f
@@ -251,8 +251,8 @@ xref
 0000000710 00000 n
 0000001323 00000 n
 0000002097 00000 n
+0000002391 00000 n
 0000002187 00000 n
-0000007305 00000 n
 trailer
 <<
   /Size 13
