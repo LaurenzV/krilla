@@ -189,49 +189,18 @@ impl ChunkContainer {
                 .map_err(KrillaError::Xmp)?;
         }
 
-        let settings = sc.serialize_settings();
-        let validators = settings.validators();
-        let extension_schemas = self
-            .metadata
-            .as_ref()
-            .map(|m| m.extension_schemas(validators))
-            .unwrap_or_default();
-        validators.write_xmp(&mut xmp, extension_schemas);
-
-        xmp.num_pages(sc.page_infos().len() as u32);
-        xmp.format("application/pdf");
-        xmp.instance_id(&instance_id);
-        xmp.document_id(&document_id);
         pdf.set_file_id((
             document_id.as_bytes().to_vec(),
             instance_id.as_bytes().to_vec(),
         ));
 
-        xmp.rendition_class(RenditionClass::Proof);
-        sc.serialize_settings().pdf_version().write_xmp(&mut xmp);
-
         let named_destinations = sc.global_objects.named_destinations.take();
         let embedded_files = sc.global_objects.embedded_files.take();
 
-        let meta_ref = if sc.serialize_settings().xmp_metadata {
-            let meta_ref = remapped_ref.bump();
-            let xmp_buf = xmp.finish(None);
-            let mut stream = pdf.stream(meta_ref, xmp_buf.as_bytes());
-            stream
-                .pair(Name(b"Type"), Name(b"Metadata"))
-                .pair(Name(b"Subtype"), Name(b"XML"));
-            if let Some(schema_ref) = self.xmp_schema {
-                stream
-                    .insert(Name(b"AF"))
-                    .array()
-                    .item(remapper[&schema_ref]);
-            }
-            stream.finish();
-            Some(meta_ref)
-        } else {
-            None
-        };
-
+        let meta_ref = sc
+            .serialize_settings()
+            .xmp_metadata
+            .then(|| remapped_ref.bump());
         let catalog_ref = remapped_ref.bump();
 
         let mut catalog = pdf.catalog(catalog_ref);
@@ -363,6 +332,35 @@ impl ChunkContainer {
         }
 
         catalog.finish();
+
+        if let Some(meta_ref) = meta_ref {
+            let extension_schemas = self
+                .metadata
+                .as_ref()
+                .map(|m| m.extension_schemas(validators))
+                .unwrap_or_default();
+            validators.write_xmp(&mut xmp, extension_schemas);
+
+            xmp.num_pages(sc.page_infos().len() as u32);
+            xmp.format("application/pdf");
+            xmp.instance_id(&instance_id);
+            xmp.document_id(&document_id);
+            xmp.rendition_class(RenditionClass::Proof);
+            sc.serialize_settings().pdf_version().write_xmp(&mut xmp);
+
+            let xmp_buf = xmp.finish(None);
+            let mut stream = pdf.stream(meta_ref, xmp_buf.as_bytes());
+            stream
+                .pair(Name(b"Type"), Name(b"Metadata"))
+                .pair(Name(b"Subtype"), Name(b"XML"));
+            if let Some(schema_ref) = self.xmp_schema {
+                stream
+                    .insert(Name(b"AF"))
+                    .array()
+                    .item(remapper[&schema_ref]);
+            }
+            stream.finish();
+        }
 
         Ok(pdf)
     }
