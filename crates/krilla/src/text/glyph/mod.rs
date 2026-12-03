@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use crate::color::rgb;
-use crate::geom::Transform;
+use crate::geom::{Point, Transform};
 use crate::surface::Surface;
 use crate::text::Font;
 
@@ -103,6 +103,25 @@ pub trait Glyph {
     /// A location identifying the glyph. If set, `krilla` will automatically call
     /// `set_location` before processing the glyph.
     fn location(&self) -> Option<crate::surface::Location>;
+}
+
+/// Pairs each glyph with the user-space point it is drawn from.
+///
+/// Glyph offsets and advances point upwards, while user space points down.
+pub(crate) fn glyph_origins<'a, G: Glyph>(
+    start: Point,
+    font_size: f32,
+    glyphs: &'a [G],
+) -> impl Iterator<Item = (&'a G, Point)> + 'a {
+    glyphs.iter().scan(start, move |pen, glyph| {
+        let origin = Point::from_xy(
+            pen.x + glyph.x_offset(font_size),
+            pen.y - glyph.y_offset(font_size),
+        );
+        pen.x += glyph.x_advance(font_size);
+        pen.y -= glyph.y_advance(font_size);
+        Some((glyph, origin))
+    })
 }
 
 /// A glyph type that implements `Glyph`.

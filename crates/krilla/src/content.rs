@@ -36,8 +36,8 @@ use crate::serialize::{MaybeDeviceColorSpace, SerializeContext};
 use crate::stream::Stream;
 use crate::text::group::{use_text_spanner, GlyphGroup, GlyphGrouper, GlyphSpan, GlyphSpanner};
 use crate::text::type3::ColoredGlyph;
+use crate::text::{glyph_origins, Glyph, GlyphId};
 use crate::text::{Font, FontContainer, FontIdentifier, PdfFont, PDF_UNITS_PER_EM};
-use crate::text::{Glyph, GlyphId};
 use crate::util::{calculate_stroke_bbox, NameExt};
 
 pub(crate) struct ContentBuilder {
@@ -1334,35 +1334,19 @@ impl ContentBuilder {
 // even underestimate), but it should be good enough for the majority of the cases.
 // TODO: Improve this so that `zalgo_text` test case shows up fully in the reference image.
 fn get_glyphs_bbox(glyphs: &[impl Glyph], x: f32, y: f32, size: f32, font: Font) -> Rect {
-    let font_bbox = font.bbox();
-    let (mut bl, mut bt, mut br, mut bb) = font_bbox
-        .transform(Transform::from_scale(
-            size / font.units_per_em(),
-            -size / font.units_per_em(),
-        ))
-        .and_then(|b| b.transform(Transform::from_translate(x, y)))
-        .map(|b| (b.left(), b.top(), b.right(), b.bottom()))
-        .unwrap_or((x, y, x + 1.0, y + 1.0));
+    let scale = size / font.units_per_em();
+    let font_box = font.bbox().transform(Transform::from_scale(scale, -scale));
+    let start = Point::from_xy(x, y);
 
-    let mut x = x;
-    let mut y = y;
-
-    for glyph in glyphs {
-        let xo = glyph.x_offset(size);
-        let xa = glyph.x_advance(size);
-        let yo = glyph.y_offset(size);
-        let ya = glyph.y_advance(size);
-
-        x += xa;
-        y -= ya;
-
-        bl = bl.min(x + xo);
-        br = br.max(x + xo);
-        bt = bt.min(y - yo);
-        bb = bb.max(y - yo);
-    }
-
-    Rect::from_ltrb(bl, bt, br, bb).unwrap()
+    glyph_origins(start, size, glyphs)
+        .filter_map(|(_, origin)| {
+            font_box?.transform(Transform::from_translate(origin.x, origin.y))
+        })
+        .reduce(|mut bbox, ink| {
+            bbox.expand(&ink);
+            bbox
+        })
+        .unwrap_or_else(|| Rect::from_xywh(x, y, 1.0, 1.0).unwrap())
 }
 
 pub(crate) fn set_solid_fill(content: &mut Content, color_space: ContentColorSpace, color: &Color) {
