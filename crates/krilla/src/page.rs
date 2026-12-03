@@ -606,20 +606,24 @@ impl<'a> PageLabelContainer<'a> {
         // Will always contain at least one entry, since we ensured that a PageLabelContainer cannot
         // be empty
         let mut filtered_entries = vec![];
-        let mut prev: Option<PageLabel> = None;
+        let mut prev: Option<(usize, PageLabel)> = None;
 
         for (i, label) in self.labels.iter().enumerate() {
-            if let Some(n_prev) = &prev {
+            if let Some((prev_i, n_prev)) = &prev {
+                // A label only continues the previous range if its offset is the one
+                // that range already assigns to this page.
+                let distance = (i - prev_i) as u64;
                 if n_prev.style != label.style
                     || n_prev.prefix != label.prefix
-                    || n_prev.offset.map(|n| n.get()) != label.offset.map(|n| n.get() + 1)
+                    || n_prev.offset.map(|n| u64::from(n.get()) + distance)
+                        != label.offset.map(|n| u64::from(n.get()))
                 {
                     filtered_entries.push((i, label.clone()));
-                    prev = Some(label.clone());
+                    prev = Some((i, label.clone()));
                 }
             } else {
                 filtered_entries.push((i, label.clone()));
-                prev = Some(label.clone());
+                prev = Some((i, label.clone()));
             }
         }
 

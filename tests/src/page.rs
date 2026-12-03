@@ -38,6 +38,22 @@ fn page_label(d: &mut Document) {
 }
 
 #[snapshot(document)]
+fn page_label_restarted_numbering(d: &mut Document) {
+    // Two sections numbered "1, 2" and "1".
+    for offset in [1, 2, 1] {
+        let settings = PageSettings::from_wh(200.0, 200.0)
+            .unwrap()
+            .with_page_label(PageLabel::new(
+                Some(NumberingStyle::Arabic),
+                None,
+                NonZeroU32::new(offset),
+            ));
+
+        d.start_page_with(settings);
+    }
+}
+
+#[snapshot(document)]
 fn page_label_after_embedded_page(document: &mut Document) {
     let pdf = load_pdf("empty_pdf.pdf");
     document.embed_pdf_pages(&pdf, &[0]);
