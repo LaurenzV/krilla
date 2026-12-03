@@ -36,7 +36,7 @@ use crate::serialize::SerializeContext;
 use crate::stream::{Stream, StreamBuilder};
 use crate::tagging::ArtifactType;
 use crate::text::Font;
-use crate::text::{draw_glyph, glyph_origins, outline, should_outline, Glyph};
+use crate::text::{draw_glyph, glyph_origins, outline, takes_surface_paint, Glyph};
 #[cfg(feature = "simple-text")]
 use crate::text::{shape::naive_shape, TextDirection};
 
@@ -286,22 +286,28 @@ impl<'a> Surface<'a> {
         font_size: f32,
     ) {
         for (glyph, origin) in glyph_origins(start, font_size, glyphs) {
-            draw_glyph(
-                font.clone(),
-                context_color,
-                glyph.glyph_id(),
-                glyph_transform(&font, origin, font_size),
-                self,
-            );
+            if let Some(appearance) = glyph.appearance() {
+                self.push_transform(&appearance.placement(origin, font_size));
+                self.draw_graphic(appearance.graphic().clone());
+                self.pop();
+            } else {
+                draw_glyph(
+                    font.clone(),
+                    context_color,
+                    glyph.glyph_id(),
+                    glyph_transform(&font, origin, font_size),
+                    self,
+                );
+            }
         }
     }
 
-    // Color glyphs don't take part in the stroke, so we only stroke the outlines
-    // of the others.
+    // Glyphs with their own paint, like color glyphs, don't take part in the
+    // stroke, so we only stroke the outlines of the others.
     fn stroke_outlines(&mut self, glyphs: &[impl Glyph], start: Point, font: Font, font_size: f32) {
         let fill = self.fill.take();
         for (glyph, origin) in glyph_origins(start, font_size, glyphs) {
-            if should_outline(&font, glyph.glyph_id()) {
+            if takes_surface_paint(glyph, &font) {
                 let transform = glyph_transform(&font, origin, font_size);
                 outline::draw_glyph(font.clone(), glyph.glyph_id(), transform, self);
             }
@@ -314,6 +320,9 @@ impl<'a> Surface<'a> {
     /// This is a very low-level method, which gives you full control over how to place
     /// the glyphs that make up the text. This means that you must have your own text processing
     /// logic for dealing with bidirectional text, font fallback, text layouting, etc.
+    ///
+    /// Glyphs with a [`GlyphAppearance`](crate::text::GlyphAppearance) bring their own
+    /// paint, like color glyphs, so the fill and stroke don't apply to them.
     pub fn draw_glyphs(
         &mut self,
         start: Point,

@@ -1,8 +1,11 @@
 use std::ops::Range;
 
+use tiny_skia_path::FiniteF32;
+
 use crate::color::rgb;
-use crate::geom::{Point, Transform};
-use crate::surface::Surface;
+use crate::geom::{Point, Rect, Transform};
+use crate::graphic::Graphic;
+use crate::surface::{Location, Surface};
 use crate::text::Font;
 
 #[cfg(feature = "raster-images")]
@@ -103,6 +106,115 @@ pub trait Glyph {
     /// A location identifying the glyph. If set, `krilla` will automatically call
     /// `set_location` before processing the glyph.
     fn location(&self) -> Option<crate::surface::Location>;
+    /// Artwork drawn in place of the font's own drawing of this glyph.
+    ///
+    /// See [`GlyphAppearance`] for what stays the same and what changes.
+    fn appearance(&self) -> Option<&GlyphAppearance> {
+        None
+    }
+}
+
+/// Artwork that replaces how a glyph looks without changing what it is.
+///
+/// A glyph with an appearance remains real text: it keeps its font, glyph ID,
+/// advances, Unicode mapping and tagging, so viewers select, search, copy and
+/// read it aloud exactly once. Only the drawing changes. This makes any vector,
+/// color or raster artwork usable as a glyph, at full fidelity.
+///
+/// The artwork is drawn like a color glyph: its graphic owns its paint, so the
+/// surface's fill and stroke paints don't apply to it.
+///
+/// The graphic uses krilla's usual y-down coordinates, with its origin at the
+/// glyph's origin on the baseline and `units_per_em` graphic units per em.
+/// Its ink may reach anywhere; it is independent of the glyph's advance.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct GlyphAppearance {
+    graphic: Graphic,
+    units_per_em: FiniteF32,
+}
+
+impl GlyphAppearance {
+    /// Create an appearance from a graphic laid out at `units_per_em` units per em.
+    ///
+    /// Returns `None` unless `units_per_em` is finite and positive, and large
+    /// enough that scaling into any font's units stays finite.
+    pub fn new(graphic: Graphic, units_per_em: f32) -> Option<Self> {
+        let units_per_em = FiniteF32::new(units_per_em)?;
+        // OpenType stores units per em in a `u16`.
+        let largest_scale = f32::from(u16::MAX) / units_per_em.get();
+        (units_per_em.get() > 0.0 && largest_scale.is_finite()).then_some(Self {
+            graphic,
+            units_per_em,
+        })
+    }
+
+    /// The artwork.
+    pub fn graphic(&self) -> &Graphic {
+        &self.graphic
+    }
+
+    /// How many graphic units make up one em.
+    pub fn units_per_em(&self) -> f32 {
+        self.units_per_em.get()
+    }
+
+    /// Maps the graphic onto a glyph drawn at `origin` with `font_size`.
+    pub(crate) fn placement(&self, origin: Point, font_size: f32) -> Transform {
+        let scale = font_size / self.units_per_em();
+        Transform::from_row(scale, 0.0, 0.0, scale, origin.x, origin.y)
+    }
+
+    /// The area actually inked when drawn at `origin` with `font_size`.
+    pub(crate) fn ink_bounds(&self, origin: Point, font_size: f32) -> Option<Rect> {
+        if self.graphic.x_object.is_empty() {
+            return None;
+        }
+        let placement = self.placement(origin, font_size);
+        self.graphic.x_object.bbox().transform(placement)
+    }
+}
+
+/// A glyph drawn with its own [`GlyphAppearance`] rather than the font's.
+#[derive(Debug, Clone)]
+pub struct PaintedGlyph<G = KrillaGlyph> {
+    /// The glyph whose metrics and text are kept.
+    pub glyph: G,
+    /// What is drawn in its place.
+    pub appearance: GlyphAppearance,
+}
+
+impl<G: Glyph> Glyph for PaintedGlyph<G> {
+    fn glyph_id(&self) -> GlyphId {
+        self.glyph.glyph_id()
+    }
+
+    fn text_range(&self) -> Range<usize> {
+        self.glyph.text_range()
+    }
+
+    fn x_advance(&self, size: f32) -> f32 {
+        self.glyph.x_advance(size)
+    }
+
+    fn x_offset(&self, size: f32) -> f32 {
+        self.glyph.x_offset(size)
+    }
+
+    fn y_offset(&self, size: f32) -> f32 {
+        self.glyph.y_offset(size)
+    }
+
+    fn y_advance(&self, size: f32) -> f32 {
+        self.glyph.y_advance(size)
+    }
+
+    fn location(&self) -> Option<Location> {
+        self.glyph.location()
+    }
+
+    fn appearance(&self) -> Option<&GlyphAppearance> {
+        Some(&self.appearance)
+    }
 }
 
 /// Pairs each glyph with the user-space point it is drawn from.
@@ -122,6 +234,13 @@ pub(crate) fn glyph_origins<'a, G: Glyph>(
         pen.y -= glyph.y_advance(font_size);
         Some((glyph, origin))
     })
+}
+
+/// Whether the surface's fill and stroke paint this glyph.
+///
+/// Appearances and color glyphs bring their own paint; only plain outlines don't.
+pub(crate) fn takes_surface_paint(glyph: &impl Glyph, font: &Font) -> bool {
+    glyph.appearance().is_none() && should_outline(font, glyph.glyph_id())
 }
 
 /// A glyph type that implements `Glyph`.
@@ -220,5 +339,20 @@ impl PDFGlyph {
                 slice.push((cid & 0xff) as u8);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::stream::Stream;
+
+    #[test]
+    fn appearance_units_per_em() {
+        let graphic = Graphic::new(Stream::empty(), false);
+        for invalid in [0.0, -100.0, f32::NAN, f32::INFINITY, f32::MIN_POSITIVE] {
+            assert!(GlyphAppearance::new(graphic.clone(), invalid).is_none());
+        }
+        assert!(GlyphAppearance::new(graphic, 1000.0).is_some());
     }
 }

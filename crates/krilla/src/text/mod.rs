@@ -9,6 +9,9 @@
 //! Even better is the fact that you do not need to take care of choosing the right
 //! table for drawing glyphs: All you need to do is to provide the [`Font`] object with
 //! an appropriate index.
+//!
+//! A glyph can also be drawn with any artwork while remaining text, see
+//! [`GlyphAppearance`].
 
 use std::collections::HashMap;
 use std::fmt::Debug;
@@ -16,6 +19,7 @@ use std::hash::Hash;
 
 use rustc_hash::FxHashMap;
 
+use crate::color::rgb;
 use crate::text::cid::CIDFont;
 use crate::text::type3::{ColoredGlyph, Type3Font, Type3FontMapper, Type3Glyph, Type3ID};
 pub(crate) mod cid;
@@ -81,15 +85,6 @@ impl FontContainer {
     }
 
     #[inline]
-    pub(crate) fn font_identifier(&self, glyph: ColoredGlyph) -> Option<FontIdentifier> {
-        let (id, _) = self
-            .cid_cache
-            .get(&glyph.glyph_id.to_u32())
-            .or_else(|| self.type3_cache.get(&glyph.to_owned()))?;
-        Some(id.clone())
-    }
-
-    #[inline]
     pub(crate) fn get_from_identifier_mut(
         &mut self,
         font_identifier: FontIdentifier,
@@ -117,8 +112,22 @@ impl FontContainer {
         }
     }
 
+    /// Add a glyph that is part of `text` and return the PDF font and glyph it is
+    /// drawn with.
     #[inline]
-    pub(crate) fn add_glyph(&mut self, glyph: ColoredGlyph) -> (FontIdentifier, PDFGlyph) {
+    pub(crate) fn add_glyph(
+        &mut self,
+        glyph: &impl Glyph,
+        context_color: rgb::Color,
+        text: &str,
+    ) -> (FontIdentifier, PDFGlyph) {
+        // Glyphs with an appearance are always drawn with a Type3 glyph.
+        if let Some(glyph) = Type3Glyph::painted(glyph, text) {
+            let (identifier, gid) = self.type3_mapper.add_glyph(glyph);
+            return (identifier, PDFGlyph::Type3(gid));
+        }
+
+        let glyph = ColoredGlyph::new(glyph.glyph_id(), context_color);
         if let Some(e) = self
             .cid_cache
             .get(&glyph.glyph_id.to_u32())
@@ -138,6 +147,30 @@ impl FontContainer {
             res
         }
     }
+
+    /// Return the PDF font and glyph of a glyph that has already been added.
+    #[inline]
+    pub(crate) fn get_glyph(
+        &self,
+        glyph: &impl Glyph,
+        context_color: rgb::Color,
+        text: &str,
+    ) -> Option<(FontIdentifier, PDFGlyph)> {
+        if let Some(glyph) = Type3Glyph::painted(glyph, text) {
+            let id = self.type3_mapper.id_from_glyph(&glyph)?;
+            let gid = self
+                .type3_mapper
+                .font_from_id(id.clone())?
+                .get_gid(&glyph)?;
+            return Some((id, PDFGlyph::Type3(gid)));
+        }
+
+        let glyph = ColoredGlyph::new(glyph.glyph_id(), context_color);
+        self.cid_cache
+            .get(&glyph.glyph_id.to_u32())
+            .or_else(|| self.type3_cache.get(&glyph))
+            .cloned()
+    }
 }
 
 pub(crate) trait PdfFont {
@@ -153,7 +186,6 @@ pub(crate) trait PdfFont {
         text: String,
         location: Option<crate::surface::Location>,
     );
-    fn get_gid(&self, glyph: ColoredGlyph) -> Option<PDFGlyph>;
     fn force_fill(&self) -> bool;
 }
 
@@ -185,11 +217,6 @@ impl PdfFont for Type3Font {
             PDFGlyph::Type3(t3) => self.set_codepoints(t3, text, location),
             PDFGlyph::Cid(_) => panic!("attempted to pass cid to type 3 font"),
         }
-    }
-
-    fn get_gid(&self, glyph: ColoredGlyph) -> Option<PDFGlyph> {
-        self.get_gid(&Type3Glyph::Designed(glyph))
-            .map(PDFGlyph::Type3)
     }
 
     #[track_caller]
@@ -233,10 +260,6 @@ impl PdfFont for CIDFont {
             PDFGlyph::Type3(_) => panic!("attempted to pass type 3 glyph to cid font"),
             PDFGlyph::Cid(cid) => self.set_codepoints(cid, text, location),
         }
-    }
-
-    fn get_gid(&self, glyph: ColoredGlyph) -> Option<PDFGlyph> {
-        self.get_cid(glyph.glyph_id).map(PDFGlyph::Cid)
     }
 
     #[track_caller]

@@ -1,15 +1,18 @@
+use std::ops::Range;
+
 use krilla::geom::Point;
+use krilla::graphic::Graphic;
 use krilla::page::{Page, PageSettings};
 use krilla::paint::{Fill, LinearGradient, Paint, SpreadMethod, Stroke};
 use krilla::surface::Surface;
-use krilla::text::{Font, GlyphId, KrillaGlyph, Tag, TextDirection};
+use krilla::text::{Font, GlyphAppearance, GlyphId, KrillaGlyph, PaintedGlyph, Tag, TextDirection};
 use krilla::{Data, Document};
 use krilla_macros::{snapshot, visreg};
 
 use crate::{
-    blue_fill, blue_stroke, red_fill, red_stroke, stops_with_3_solid_1, CANTARELL_VAR,
-    LATIN_MODERN_ROMAN, LIBERTINUS_SERIF, NOTO_COLOR_EMOJI_COLR, NOTO_SANS, NOTO_SANS_ARABIC,
-    NOTO_SANS_CJK, NOTO_SANS_DEVANAGARI, NOTO_SANS_VAR, TWITTER_COLOR_EMOJI,
+    blue_fill, blue_stroke, rect_to_path, red_fill, red_stroke, stops_with_3_solid_1,
+    CANTARELL_VAR, LATIN_MODERN_ROMAN, LIBERTINUS_SERIF, NOTO_COLOR_EMOJI_COLR, NOTO_SANS,
+    NOTO_SANS_ARABIC, NOTO_SANS_CJK, NOTO_SANS_DEVANAGARI, NOTO_SANS_VAR, TWITTER_COLOR_EMOJI,
 };
 
 fn text_gradient(spread_method: SpreadMethod) -> LinearGradient {
@@ -504,4 +507,164 @@ fn text_variable_font_cff2(surface: &mut Surface) {
         CANTARELL_VAR.clone(),
         "I love variable fonts!",
     );
+}
+
+/// A box from `top` to `bottom` in a 1000 units per em space, drawn as a glyph's
+/// appearance.
+fn box_appearance(surface: &mut Surface, top: f32, bottom: f32) -> GlyphAppearance {
+    let mut stream_builder = surface.stream_builder();
+    let mut sub_surface = stream_builder.surface();
+    sub_surface.set_fill(Some(blue_fill(1.0)));
+    sub_surface.draw_path(&rect_to_path(50.0, top, 550.0, bottom));
+    sub_surface.finish();
+    GlyphAppearance::new(Graphic::new(stream_builder.finish(), false), 1000.0).unwrap()
+}
+
+fn painted_glyph(range: Range<usize>, appearance: &GlyphAppearance) -> PaintedGlyph {
+    PaintedGlyph {
+        glyph: KrillaGlyph::new(GlyphId::new(36), 0.6, 0.0, 0.0, 0.0, range, None),
+        appearance: appearance.clone(),
+    }
+}
+
+#[snapshot]
+fn text_painted_glyphs(page: &mut Page) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    let mut surface = page.surface();
+    // The ink is far above the line, but the ascent shouldn't follow it.
+    let raised = box_appearance(&mut surface, -3000.0, -2300.0);
+    // Equal artwork for equal text shares a glyph, but not for different text.
+    let glyphs = [
+        painted_glyph(0..1, &raised),
+        painted_glyph(1..2, &raised),
+        painted_glyph(2..3, &raised),
+    ];
+
+    surface.draw_glyphs(
+        Point::from_xy(0.0, 100.0),
+        &glyphs,
+        font,
+        "AAB",
+        20.0,
+        false,
+    );
+}
+
+#[snapshot]
+fn text_painted_glyphs_with_color_glyphs(page: &mut Page) {
+    let font = Font::new(TWITTER_COLOR_EMOJI.clone(), 0).unwrap();
+    let mut surface = page.surface();
+    let raised = box_appearance(&mut surface, -3000.0, -2300.0);
+
+    surface.draw_text(
+        Point::from_xy(0.0, 100.0),
+        font.clone(),
+        20.0,
+        "😀",
+        false,
+        TextDirection::Auto,
+    );
+    surface.draw_glyphs(
+        Point::from_xy(30.0, 100.0),
+        &[painted_glyph(0..1, &raised)],
+        font,
+        "A",
+        20.0,
+        false,
+    );
+}
+
+#[snapshot]
+fn text_painted_glyphs_actual_text(page: &mut Page) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    let mut surface = page.surface();
+    let glyph = box_appearance(&mut surface, -700.0, 0.0);
+    // Two glyphs for one cluster, and a cluster ending in a zero-width space.
+    let text = "fia\u{200B}";
+    let glyphs = [
+        painted_glyph(0..2, &glyph),
+        painted_glyph(0..2, &glyph),
+        painted_glyph(2..text.len(), &glyph),
+    ];
+
+    surface.draw_glyphs(Point::from_xy(0.0, 100.0), &glyphs, font, text, 20.0, false);
+}
+
+#[snapshot]
+fn text_painted_glyphs_fill_and_stroke(page: &mut Page) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    let mut surface = page.surface();
+    let glyph = box_appearance(&mut surface, -700.0, 0.0);
+
+    // A translucent stroke is drawn separately, only on the plain glyph.
+    surface.set_fill(Some(red_fill(1.0)));
+    surface.set_stroke(Some(blue_stroke(0.5)));
+    surface.draw_text(
+        Point::from_xy(0.0, 100.0),
+        font.clone(),
+        20.0,
+        "A",
+        false,
+        TextDirection::Auto,
+    );
+    surface.draw_glyphs(
+        Point::from_xy(30.0, 100.0),
+        &[painted_glyph(0..1, &glyph)],
+        font,
+        "A",
+        20.0,
+        false,
+    );
+}
+
+#[snapshot]
+fn text_painted_glyphs_outlined(page: &mut Page) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    let mut surface = page.surface();
+    let glyph = box_appearance(&mut surface, -700.0, 0.0);
+    // The first glyph also advances upwards, which moves the second one.
+    let rising = PaintedGlyph {
+        glyph: KrillaGlyph::new(GlyphId::new(36), 0.6, 0.0, 0.0, 0.5, 0..1, None),
+        appearance: glyph.clone(),
+    };
+
+    surface.draw_glyphs(
+        Point::from_xy(0.0, 100.0),
+        &[rising, painted_glyph(1..2, &glyph)],
+        font,
+        "AB",
+        20.0,
+        true,
+    );
+}
+
+#[snapshot]
+fn text_painted_glyphs_in_group(page: &mut Page) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    let mut surface = page.surface();
+    // The ink hangs below the line, and the group must not clip it.
+    let lowered = box_appearance(&mut surface, 1000.0, 2000.0);
+
+    let mut stream_builder = surface.stream_builder();
+    let mut group = stream_builder.surface();
+    group.draw_glyphs(
+        Point::from_xy(0.0, 100.0),
+        &[painted_glyph(0..1, &lowered)],
+        font.clone(),
+        "A",
+        20.0,
+        false,
+    );
+    // Neither must it clip the last of several plain glyphs.
+    group.draw_text(
+        Point::from_xy(30.0, 100.0),
+        font,
+        20.0,
+        "ABC",
+        false,
+        TextDirection::Auto,
+    );
+    group.finish();
+    let group = Graphic::new(stream_builder.finish(), true);
+    surface.draw_graphic(group);
 }

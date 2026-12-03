@@ -6,6 +6,7 @@ use pdf_writer::types::{FontFlags, UnicodeCmap};
 use pdf_writer::writers::WMode;
 use pdf_writer::{Finish, Name, Ref, Str};
 use rustc_hash::FxHashMap;
+use tiny_skia_path::FiniteF32;
 
 use super::{FontIdentifier, Type3Identifier};
 use crate::chunk_container::ChunkContainer;
@@ -23,7 +24,7 @@ use crate::text::cid::write_cmap_entry;
 use crate::text::cid::{CMAP_NAME, IDENTITY_H, SYSTEM_INFO};
 use crate::text::outline::glyph_path;
 use crate::text::{self, Font};
-use crate::text::{GlyphId, PDF_UNITS_PER_EM};
+use crate::text::{Glyph, GlyphAppearance, GlyphId, PDF_UNITS_PER_EM};
 use crate::util::NameExt;
 
 pub(crate) type Gid = u8;
@@ -50,6 +51,17 @@ impl ColoredGlyph {
 pub(crate) enum Type3Glyph {
     /// Drawn as the font designed it: its color, SVG or bitmap glyph.
     Designed(ColoredGlyph),
+    /// Drawn with artwork that replaces the font's.
+    Painted {
+        appearance: GlyphAppearance,
+        /// The shaped advance, in thousandths of an em. It is exact, so text
+        /// showing needs no corrections that extraction could mistake for
+        /// gaps.
+        width: FiniteF32,
+        /// The text this glyph stands for. Identical artwork standing for
+        /// different text needs its own code, so `ToUnicode` alone maps it.
+        text: Box<str>,
+    },
     /// An empty glyph half an em wide, at code 0 of every font.
     ///
     /// Poppler can't tell a Type 3 font's text size from its glyph space, so
@@ -60,11 +72,33 @@ pub(crate) enum Type3Glyph {
 }
 
 impl Type3Glyph {
+    /// The painted Type 3 glyph for `glyph`, if it carries its own appearance.
+    pub(crate) fn painted(glyph: &impl Glyph, text: &str) -> Option<Self> {
+        let appearance = glyph.appearance()?;
+        // Adding 0.0 normalizes -0.0 to +0.0 so `FiniteF32`'s `Hash` and `Eq` agree.
+        let width =
+            FiniteF32::new(glyph.x_advance(1.0) * PDF_UNITS_PER_EM + 0.0).unwrap_or_default();
+        Some(Self::Painted {
+            appearance: appearance.clone(),
+            width,
+            text: text[glyph.text_range()].into(),
+        })
+    }
+
+    fn is_designed(&self) -> bool {
+        matches!(self, Self::Designed(_))
+    }
+
+    fn is_painted(&self) -> bool {
+        matches!(self, Self::Painted { .. })
+    }
+
     fn width(&self, font: &Font) -> f32 {
         match self {
             Self::Designed(glyph) => {
                 font.advance_width(glyph.glyph_id).unwrap_or(0.0) * to_glyph_space(font)
             }
+            Self::Painted { width, .. } => width.get(),
             Self::SizeHint => PDF_UNITS_PER_EM / 2.0,
         }
     }
@@ -83,6 +117,13 @@ impl Type3Glyph {
                 Some((
                     draw_designed(glyph, font, sc, chunk_container),
                     Transform::from_scale(scale, scale),
+                ))
+            }
+            Self::Painted { appearance, .. } => {
+                let scale = PDF_UNITS_PER_EM / appearance.units_per_em();
+                Some((
+                    appearance.graphic().x_object.clone(),
+                    Transform::from_scale(scale, -scale),
                 ))
             }
             Self::SizeHint => None,
@@ -260,7 +301,10 @@ impl Type3Font {
                 if let Some((x_object, transform)) = glyph.program(&self.font, sc, chunk_container)
                 {
                     if !x_object.is_empty() {
-                        if let Some(ink) = x_object.bbox().transform(transform) {
+                        // Painted glyphs may put their ink anywhere, see below.
+                        if let (Type3Glyph::Designed(_), Some(ink)) =
+                            (glyph, x_object.bbox().transform(transform))
+                        {
                             font_bbox.expand(&ink);
                         }
                         let x_name = rd_builder
@@ -316,9 +360,21 @@ impl Type3Font {
         flags.insert(FontFlags::SMALL_CAP);
 
         let italic_angle = self.font.italic_angle();
-        let ascender = font_bbox.bottom();
-        let descender = font_bbox.top();
-        let font_bbox = font_bbox.to_pdf_rect();
+        // Painted glyphs may put their ink anywhere, which must not stretch the extents
+        // viewers select text with. So the ascent and descent only follow glyphs drawn
+        // as designed, or else the font's own metrics, and a font with painted glyphs
+        // claims no bounding box at all (all zeros mean that no assumptions are made).
+        let (ascender, descender) = if self.glyphs.iter().any(Type3Glyph::is_designed) {
+            (font_bbox.bottom(), font_bbox.top())
+        } else {
+            let scale = self.unit_per_em() / self.font.units_per_em();
+            (self.font.ascent() * scale, self.font.descent() * scale)
+        };
+        let font_bbox = if self.glyphs.iter().any(Type3Glyph::is_painted) {
+            pdf_writer::Rect::new(0.0, 0.0, 0.0, 0.0)
+        } else {
+            font_bbox.to_pdf_rect()
+        };
         let base_font = base_font_name(&self.font);
 
         if let Some(descriptor_ref) = descriptor_ref {

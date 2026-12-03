@@ -3,7 +3,6 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use crate::color::rgb;
-use crate::text::type3::ColoredGlyph;
 use crate::text::Glyph;
 use crate::text::{FontContainer, FontIdentifier};
 
@@ -105,8 +104,7 @@ where
         where
             U: Glyph,
         {
-            let (identifier, pdf_glyph) =
-                font_container.add_glyph(ColoredGlyph::new(g.glyph_id(), context_color));
+            let (identifier, pdf_glyph) = font_container.add_glyph(g, context_color, text);
             let pdf_font = font_container
                 .get_from_identifier_mut(identifier.clone())
                 .unwrap();
@@ -298,6 +296,7 @@ where
     font_container: Rc<RefCell<FontContainer>>,
     context_color: rgb::Color,
     slice: &'a [T],
+    text: &'a str,
 }
 
 impl<'a, T> GlyphGrouper<'a, T>
@@ -308,11 +307,13 @@ where
         font_container: Rc<RefCell<FontContainer>>,
         context_color: rgb::Color,
         slice: &'a [T],
+        text: &'a str,
     ) -> Self {
         Self {
             font_container,
             context_color,
             slice,
+            text,
         }
     }
 }
@@ -334,14 +335,16 @@ where
             let first = get_glyph_props(
                 iter.next()?,
                 self.context_color,
-                &mut self.font_container.borrow_mut(),
+                &self.font_container.borrow(),
+                self.text,
             );
 
             for next in iter {
                 let temp_glyph = get_glyph_props(
                     next,
                     self.context_color,
-                    &mut self.font_container.borrow_mut(),
+                    &self.font_container.borrow(),
+                    self.text,
                 );
 
                 // If either of those is different, we need to start a new subrun.
@@ -377,15 +380,14 @@ pub(crate) struct GlyphProps {
 pub(crate) fn get_glyph_props<U>(
     g: &U,
     context_color: rgb::Color,
-    font_container: &mut FontContainer,
+    font_container: &FontContainer,
+    text: &str,
 ) -> GlyphProps
 where
     U: Glyph,
 {
     // Safe because we've already added all glyphs in the text spanner.
-    let font_identifier = font_container
-        .font_identifier(ColoredGlyph::new(g.glyph_id(), context_color))
-        .unwrap();
+    let (font_identifier, _) = font_container.get_glyph(g, context_color, text).unwrap();
 
     GlyphProps {
         font_identifier,
@@ -445,8 +447,7 @@ fn check_text_span_prop(
     font_container: &mut FontContainer,
     do_text_span: &mut bool,
 ) {
-    let (identifier, pdf_glyph) =
-        font_container.add_glyph(ColoredGlyph::new(glyph.glyph_id(), context_color));
+    let (identifier, pdf_glyph) = font_container.add_glyph(glyph, context_color, text);
     let pdf_font = font_container
         .get_from_identifier_mut(identifier.clone())
         .unwrap();
