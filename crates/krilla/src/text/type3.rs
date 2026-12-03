@@ -22,8 +22,8 @@ use crate::surface::Location;
 use crate::text::cid::write_cmap_entry;
 use crate::text::cid::{CMAP_NAME, IDENTITY_H, SYSTEM_INFO};
 use crate::text::outline::glyph_path;
-use crate::text::GlyphId;
 use crate::text::{self, Font};
+use crate::text::{GlyphId, PDF_UNITS_PER_EM};
 use crate::util::NameExt;
 
 pub(crate) type Gid = u8;
@@ -45,31 +45,133 @@ impl ColoredGlyph {
     }
 }
 
+/// A glyph program in a Type 3 font.
+#[derive(Debug, Clone, Hash, PartialEq, Eq)]
+pub(crate) enum Type3Glyph {
+    /// Drawn as the font designed it: its color, SVG or bitmap glyph.
+    Designed(ColoredGlyph),
+    /// An empty glyph half an em wide, at code 0 of every font.
+    ///
+    /// Poppler can't tell a Type 3 font's text size from its glyph space, so
+    /// it scales the size by the first glyph with a width, taken to be half an
+    /// em. Without this glyph, that guess varies from font to font, and text in
+    /// different fonts falls apart into separate lines on extraction.
+    SizeHint,
+}
+
+impl Type3Glyph {
+    fn width(&self, font: &Font) -> f32 {
+        match self {
+            Self::Designed(glyph) => {
+                font.advance_width(glyph.glyph_id).unwrap_or(0.0) * to_glyph_space(font)
+            }
+            Self::SizeHint => PDF_UNITS_PER_EM / 2.0,
+        }
+    }
+
+    /// The glyph's drawing and the transform that places it in glyph space,
+    /// which has 1000 units per em and points upwards.
+    fn program(
+        &self,
+        font: &Font,
+        sc: &mut SerializeContext,
+        chunk_container: &mut ChunkContainer,
+    ) -> Option<(XObject, Transform)> {
+        match self {
+            Self::Designed(glyph) => {
+                let scale = to_glyph_space(font);
+                Some((
+                    draw_designed(glyph, font, sc, chunk_container),
+                    Transform::from_scale(scale, scale),
+                ))
+            }
+            Self::SizeHint => None,
+        }
+    }
+}
+
+/// Scales the font's units to Type 3 glyph space.
+///
+/// PDF allows any glyph space for Type 3 fonts, but readers such as Poppler
+/// take descriptor metrics as thousandths of an em, as nearly all producers
+/// write them, so every Type 3 font uses 1000 units per em.
+fn to_glyph_space(font: &Font) -> f32 {
+    PDF_UNITS_PER_EM / font.units_per_em()
+}
+
+fn draw_designed(
+    glyph: &ColoredGlyph,
+    font: &Font,
+    sc: &mut SerializeContext,
+    chunk_container: &mut ChunkContainer,
+) -> XObject {
+    let mut stream_surface = StreamBuilder::new(sc, chunk_container, Transform::identity());
+    let mut surface = stream_surface.surface();
+
+    // In case this returns `None`, the surface is guaranteed to be empty.
+    let drawn_color_glyph = text::draw_color_glyph(
+        font.clone(),
+        glyph.context_color,
+        glyph.glyph_id,
+        Transform::default(),
+        &mut surface,
+    );
+
+    if drawn_color_glyph.is_none() {
+        // If this code path is reached, either we are dealing with a glyph that has no outline
+        // (like .notdef), or it means we tried to create a Type3
+        // font from a font that does not have any (valid) color/bitmap/svg table.
+        // Therefore, as a last resort we draw the outline glyph as a black glyph.
+        // PDF does have the concept of shape glyphs which take the color or where
+        // they are drawn from.
+        // The problem with those is that they seemingly have very bad viewer support. For
+        // example, filled glyphs with gradients become broken in some viewers,
+        // and stroking does not work at all consistently. Because of this,
+        // we don't bother trying to implement it for now.
+
+        // If this is the case (i.e. no color glyph was drawn, either because no table
+        // exists or an error occurred, the surface is guaranteed to be empty.
+        // So we can just safely draw the outline glyph instead without having to
+        // worry about the surface being "dirty".
+        if let Some(path) = glyph_path(font.clone(), glyph.glyph_id) {
+            surface.set_fill(Some(Fill::default()));
+            surface.set_stroke(None);
+            surface.draw_path(&Path(path));
+        }
+    };
+
+    surface.finish();
+    XObject::new(stream_surface.finish(), false, None, None)
+}
+
 #[derive(Debug)]
 pub(crate) struct Type3Font {
     font: Font,
-    glyphs: Vec<ColoredGlyph>,
+    glyphs: Vec<Type3Glyph>,
     widths: Vec<f32>,
     cmap_entries: FxHashMap<Gid, (String, Option<Location>)>,
-    glyph_set: HashSet<ColoredGlyph>,
+    glyph_set: HashSet<Type3Glyph>,
     index: usize,
 }
 
 impl Type3Font {
     pub(crate) fn new(font: Font, index: usize) -> Self {
-        Self {
+        let mut type3_font = Self {
             font,
             glyphs: Vec::new(),
             cmap_entries: FxHashMap::default(),
             widths: Vec::new(),
             glyph_set: HashSet::new(),
             index,
-        }
+        };
+        type3_font.add_glyph(Type3Glyph::SizeHint);
+        type3_font
     }
 
     // Unlike CID fonts, the units per em of type 3 fonts does not have to be 1000.
+    // However, viewers like Poppler assume it anyway, so we always use 1000.
     pub(crate) fn unit_per_em(&self) -> f32 {
-        self.font.units_per_em()
+        PDF_UNITS_PER_EM
     }
 
     pub(crate) fn is_full(&self) -> bool {
@@ -81,12 +183,12 @@ impl Type3Font {
     }
 
     #[inline]
-    pub(crate) fn covers(&self, glyph: &ColoredGlyph) -> bool {
+    pub(crate) fn covers(&self, glyph: &Type3Glyph) -> bool {
         self.glyph_set.contains(glyph)
     }
 
     #[inline]
-    pub(crate) fn get_gid(&self, glyph: &ColoredGlyph) -> Option<u8> {
+    pub(crate) fn get_gid(&self, glyph: &Type3Glyph) -> Option<u8> {
         self.glyphs
             .iter()
             .position(|g| g == glyph)
@@ -94,18 +196,21 @@ impl Type3Font {
     }
 
     #[inline]
-    pub(crate) fn add_glyph(&mut self, glyph: ColoredGlyph) -> u8 {
+    pub(crate) fn add_glyph(&mut self, glyph: Type3Glyph) -> u8 {
         if let Some(pos) = self.get_gid(&glyph) {
             pos
         } else {
             assert!(self.glyphs.len() < 256);
 
-            self.glyph_set.insert(glyph);
+            self.widths.push(glyph.width(&self.font));
+            self.glyph_set.insert(glyph.clone());
             self.glyphs.push(glyph);
-            self.widths
-                .push(self.font.advance_width(glyph.glyph_id).unwrap_or(0.0));
             u8::try_from(self.glyphs.len() - 1).unwrap()
         }
+    }
+
+    pub(crate) fn advance_width(&self, gid: Gid) -> Option<f32> {
+        self.widths.get(usize::from(gid)).copied()
     }
 
     #[inline]
@@ -138,77 +243,53 @@ impl Type3Font {
 
         let mut rd_builder = ResourceDictionaryBuilder::new();
         let mut font_bbox = Rect::from_xywh(0.0, 0.0, 1.0, 1.0).unwrap();
+        // Identical glyph programs, like empty ones, share one stream.
+        let mut glyph_stream_refs: FxHashMap<Vec<u8>, Ref> = FxHashMap::default();
 
         let glyph_streams = self
             .glyphs
             .iter()
             .enumerate()
             .map(|(index, glyph)| {
-                let mut stream_surface =
-                    StreamBuilder::new(sc, chunk_container, Transform::identity());
-                let mut surface = stream_surface.surface();
-
-                // In case this returns `None`, the surface is guaranteed to be empty.
-                let drawn_color_glyph = text::draw_color_glyph(
-                    self.font.clone(),
-                    glyph.context_color,
-                    glyph.glyph_id,
-                    Transform::default(),
-                    &mut surface,
-                );
-
-                if drawn_color_glyph.is_none() {
-                    // If this code path is reached, either we are dealing with a glyph that has no outline
-                    // (like .notdef), or it means we tried to create a Type3
-                    // font from a font that does not have any (valid) color/bitmap/svg table.
-                    // Therefore, as a last resort we draw the outline glyph as a black glyph.
-                    // PDF does have the concept of shape glyphs which take the color or where
-                    // they are drawn from.
-                    // The problem with those is that they seemingly have very bad viewer support. For
-                    // example, filled glyphs with gradients become broken in some viewers,
-                    // and stroking does not work at all consistently. Because of this,
-                    // we don't bother trying to implement it for now.
-
-                    // If this is the case (i.e. no color glyph was drawn, either because no table
-                    // exists or an error occurred, the surface is guaranteed to be empty.
-                    // So we can just safely draw the outline glyph instead without having to
-                    // worry about the surface being "dirty".
-                    if let Some(path) = glyph_path(self.font.clone(), glyph.glyph_id) {
-                        surface.set_fill(Some(Fill::default()));
-                        surface.set_stroke(None);
-                        surface.draw_path(&Path(path));
-                    }
-                };
-
-                surface.finish();
-                let stream = stream_surface.finish();
                 let mut content = sc.new_content();
 
                 // I considered writing into the stream directly instead of creating an XObject
                 // and showing that, but it seems like many viewers don't like that, and emojis
                 // look messed up. Using XObjects seems like the best choice here.
                 content.start_color_glyph(self.widths[index]);
-                let x_object = XObject::new(stream, false, None, None);
-                if !x_object.is_empty() {
-                    font_bbox.expand(&x_object.bbox());
-                    let x_name = rd_builder
-                        .register_resource(sc.register_resourceable(chunk_container, x_object));
-                    content.x_object(x_name.to_pdf_name());
+                if let Some((x_object, transform)) = glyph.program(&self.font, sc, chunk_container)
+                {
+                    if !x_object.is_empty() {
+                        if let Some(ink) = x_object.bbox().transform(transform) {
+                            font_bbox.expand(&ink);
+                        }
+                        let x_name = rd_builder
+                            .register_resource(sc.register_resourceable(chunk_container, x_object));
+                        if transform != Transform::identity() {
+                            content.transform(transform.to_pdf_transform());
+                        }
+                        content.x_object(x_name.to_pdf_name());
+                    }
                 }
 
                 let stream = content.finish();
 
-                let font_stream = FilterStreamBuilder::new_from_content_stream(
-                    stream.as_slice(),
-                    &sc.serialize_settings(),
-                )
-                .finish(&sc.serialize_settings());
+                *glyph_stream_refs
+                    .entry(stream.as_slice().to_vec())
+                    .or_insert_with(|| {
+                        let font_stream = FilterStreamBuilder::new_from_content_stream(
+                            stream.as_slice(),
+                            &sc.serialize_settings(),
+                        )
+                        .finish(&sc.serialize_settings());
 
-                let stream_ref = sc.new_ref();
-                let mut stream = stream_chunk.stream(stream_ref, font_stream.encoded_data());
-                font_stream.write_filters(stream.deref_mut());
+                        let stream_ref = sc.new_ref();
+                        let mut stream =
+                            stream_chunk.stream(stream_ref, font_stream.encoded_data());
+                        font_stream.write_filters(stream.deref_mut());
 
-                stream_ref
+                        stream_ref
+                    })
             })
             .collect::<Vec<Ref>>();
 
@@ -237,13 +318,7 @@ impl Type3Font {
         let italic_angle = self.font.italic_angle();
         let ascender = font_bbox.bottom();
         let descender = font_bbox.top();
-
-        let mut gids = self
-            .glyph_set
-            .iter()
-            .map(|g| g.glyph_id)
-            .collect::<Vec<_>>();
-        gids.sort();
+        let font_bbox = font_bbox.to_pdf_rect();
         let base_font = base_font_name(&self.font);
 
         if let Some(descriptor_ref) = descriptor_ref {
@@ -252,7 +327,7 @@ impl Type3Font {
             font_descriptor
                 .name(Name(base_font.as_bytes()))
                 .flags(flags)
-                .bbox(font_bbox.to_pdf_rect())
+                .bbox(font_bbox)
                 .italic_angle(italic_angle)
                 .ascent(ascender)
                 .descent(descender)
@@ -324,14 +399,11 @@ impl Type3Font {
 
         // See https://github.com/typst/typst/issues/5067 as to why we write this.
         type3_font.name(Name(base_font.as_bytes()));
-        type3_font.bbox(font_bbox.to_pdf_rect());
+        type3_font.bbox(font_bbox);
         type3_font.to_unicode(cmap_ref);
         type3_font.matrix(
-            Transform::from_scale(
-                1.0 / (self.font.units_per_em()),
-                1.0 / (self.font.units_per_em()),
-            )
-            .to_pdf_transform(),
+            Transform::from_scale(1.0 / (self.unit_per_em()), 1.0 / (self.unit_per_em()))
+                .to_pdf_transform(),
         );
         type3_font.first_char(0);
         type3_font.last_char(u8::try_from(self.glyphs.len() - 1).unwrap());
@@ -360,7 +432,8 @@ impl Type3Font {
         let cmap = {
             let mut cmap = UnicodeCmap::new(CMAP_NAME, SYSTEM_INFO);
 
-            for g in 0..self.glyphs.len() {
+            // Code 0 is the size hint, which is never shown.
+            for g in 1..self.glyphs.len() {
                 let g = u8::try_from(g).unwrap();
                 let entry = self.cmap_entries.get(&g);
                 write_cmap_entry(&self.font, entry, sc, &mut cmap, g);
@@ -403,7 +476,7 @@ impl Type3FontMapper {
 impl Type3FontMapper {
     /// Given a requested glyph coverage, find the corresponding font identifier of the
     /// font that contains it.
-    pub(crate) fn id_from_glyph(&self, glyph: &ColoredGlyph) -> Option<FontIdentifier> {
+    pub(crate) fn id_from_glyph(&self, glyph: &Type3Glyph) -> Option<FontIdentifier> {
         self.fonts
             .iter()
             .position(|f| f.covers(glyph))
@@ -439,7 +512,7 @@ impl Type3FontMapper {
         &self.fonts
     }
 
-    pub(crate) fn add_glyph(&mut self, glyph: ColoredGlyph) -> (FontIdentifier, Gid) {
+    pub(crate) fn add_glyph(&mut self, glyph: Type3Glyph) -> (FontIdentifier, Gid) {
         // If the glyph has already been added, return the font identifier of
         // the type 3 font as well as the Type3 gid in that font.
         if let Some(id) = self.id_from_glyph(&glyph) {
@@ -489,7 +562,7 @@ pub(crate) fn base_font_name(font: &Font) -> String {
 #[cfg(test)]
 mod tests {
     use crate::color::rgb;
-    use crate::text::type3::{ColoredGlyph, Type3FontMapper};
+    use crate::text::type3::{ColoredGlyph, Type3FontMapper, Type3Glyph};
     use crate::text::Font;
     use crate::text::GlyphId;
     use crate::util::test_utils::NOTO_COLOR_EMOJI_COLR;
@@ -498,18 +571,18 @@ mod tests {
     fn type3_more_than_256_glyphs() {
         let font = Font::new(NOTO_COLOR_EMOJI_COLR.clone(), 0).unwrap();
         let mut t3 = Type3FontMapper::new(font.clone());
+        let glyph =
+            |id| Type3Glyph::Designed(ColoredGlyph::new(GlyphId::new(id), rgb::Color::black()));
 
-        for i in 2..258 {
-            t3.add_glyph(ColoredGlyph::new(GlyphId::new(i), rgb::Color::black()));
+        // The first glyph of each font is the size hint.
+        for i in 2..257 {
+            t3.add_glyph(glyph(i));
         }
 
         assert_eq!(t3.fonts.len(), 1);
-        assert_eq!(
-            t3.fonts[0].add_glyph(ColoredGlyph::new(GlyphId::new(20), rgb::Color::black())),
-            18
-        );
+        assert_eq!(t3.fonts[0].add_glyph(glyph(20)), 19);
 
-        t3.add_glyph(ColoredGlyph::new(GlyphId::new(512), rgb::Color::black()));
+        t3.add_glyph(glyph(512));
         assert_eq!(t3.fonts.len(), 2);
     }
 }

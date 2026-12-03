@@ -17,7 +17,7 @@ use std::hash::Hash;
 use rustc_hash::FxHashMap;
 
 use crate::text::cid::CIDFont;
-use crate::text::type3::{ColoredGlyph, Type3Font, Type3FontMapper, Type3ID};
+use crate::text::type3::{ColoredGlyph, Type3Font, Type3FontMapper, Type3Glyph, Type3ID};
 pub(crate) mod cid;
 pub(crate) mod font;
 pub(crate) mod glyph;
@@ -132,7 +132,7 @@ impl FontContainer {
             self.cid_cache.insert(glyph.glyph_id.to_u32(), res.clone());
             res
         } else {
-            let (identifier, gid) = self.type3_mapper.add_glyph(glyph.to_owned());
+            let (identifier, gid) = self.type3_mapper.add_glyph(Type3Glyph::Designed(glyph));
             let res = (identifier, PDFGlyph::Type3(gid));
             self.type3_cache.insert(glyph.to_owned(), res.clone());
             res
@@ -143,6 +143,9 @@ impl FontContainer {
 pub(crate) trait PdfFont {
     fn units_per_em(&self) -> f32;
     fn font(&self) -> Font;
+    /// The advance width of a glyph as written into the PDF, in units of
+    /// `units_per_em`.
+    fn advance_width(&self, pdf_glyph: PDFGlyph) -> Option<f32>;
     fn get_codepoints(&self, pdf_glyph: PDFGlyph) -> Option<&str>;
     fn set_codepoints(
         &mut self,
@@ -185,7 +188,16 @@ impl PdfFont for Type3Font {
     }
 
     fn get_gid(&self, glyph: ColoredGlyph) -> Option<PDFGlyph> {
-        self.get_gid(&glyph.to_owned()).map(PDFGlyph::Type3)
+        self.get_gid(&Type3Glyph::Designed(glyph))
+            .map(PDFGlyph::Type3)
+    }
+
+    #[track_caller]
+    fn advance_width(&self, pdf_glyph: PDFGlyph) -> Option<f32> {
+        match pdf_glyph {
+            PDFGlyph::Type3(t3) => self.advance_width(t3),
+            PDFGlyph::Cid(_) => panic!("attempted to pass cid to type 3 font"),
+        }
     }
 
     fn force_fill(&self) -> bool {
@@ -225,6 +237,14 @@ impl PdfFont for CIDFont {
 
     fn get_gid(&self, glyph: ColoredGlyph) -> Option<PDFGlyph> {
         self.get_cid(glyph.glyph_id).map(PDFGlyph::Cid)
+    }
+
+    #[track_caller]
+    fn advance_width(&self, pdf_glyph: PDFGlyph) -> Option<f32> {
+        match pdf_glyph {
+            PDFGlyph::Type3(_) => panic!("attempted to pass type 3 glyph to cid font"),
+            PDFGlyph::Cid(cid) => self.advance_width(cid),
+        }
     }
 
     fn force_fill(&self) -> bool {

@@ -651,10 +651,7 @@ impl ContentBuilder {
             let scale = |val| val * pdf_font.units_per_em();
 
             let x_advance = scale(glyph.x_advance(1.0));
-            let font_advance = pdf_font
-                .font()
-                .advance_width(glyph.glyph_id())
-                .map(|n| scale(n / pdf_font.font().units_per_em()));
+            let font_advance = pdf_font.advance_width(pdf_glyph);
             let x_offset = scale(glyph.x_offset(1.0));
 
             adjustment += x_offset;
