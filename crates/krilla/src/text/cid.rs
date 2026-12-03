@@ -146,9 +146,10 @@ impl CIDFont {
         PDF_UNITS_PER_EM
     }
 
-    #[inline]
-    pub(crate) fn get_cid(&self, glyph_id: GlyphId) -> Option<u16> {
-        self.glyph_remapper.get(glyph_id.to_u32() as u16)
+    pub(crate) fn advance_width(&self, cid: Cid) -> Option<f32> {
+        self.widths
+            .get(cid as usize)
+            .map(|&width| width / self.font.units_per_em() * self.units_per_em())
     }
 
     /// Add a new glyph (if it has not already been added) and return its CID.

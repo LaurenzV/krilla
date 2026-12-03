@@ -9,6 +9,7 @@ use krilla::embed::EmbedError;
 use krilla::error::KrillaError;
 use krilla::form::{FieldTree, FormField};
 use krilla::geom::{Point, Rect, Size};
+use krilla::graphic::Graphic;
 use krilla::metadata::{DateTime, Metadata};
 use krilla::num::NormalizedF32;
 use krilla::outline::Outline;
@@ -17,7 +18,7 @@ use krilla::paint::{Fill, FillRule, LinearGradient, SpreadMethod};
 use krilla::tagging::{Artifact, ArtifactType, ContentTag, SpanTag, TagGroup, TagKind, TagTree};
 use krilla::tagging::{ListNumbering, TableHeaderScope, Tag};
 use krilla::text::{Font, TextDirection};
-use krilla::text::{GlyphId, KrillaGlyph};
+use krilla::text::{GlyphAppearance, GlyphId, KrillaGlyph, PaintedGlyph};
 use krilla_macros::snapshot;
 
 use crate::embed::{embedded_file_impl, file_1};
@@ -211,6 +212,45 @@ fn validate_pdf_a_notdef_glyph() {
             font,
             None,
             "你".to_string()
+        )]
+    )
+}
+
+#[test]
+fn validate_pdf_a_notdef_painted_glyph() {
+    let mut document = pdfa_document();
+    let mut page = document.start_page();
+    let mut surface = page.surface();
+
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    let appearance = GlyphAppearance::new(
+        Graphic::new(surface.stream_builder().finish(), false),
+        1000.0,
+    )
+    .unwrap();
+    // A painted glyph keeps its glyph ID, so `.notdef` is still caught.
+    let glyph = PaintedGlyph {
+        glyph: KrillaGlyph::new(GlyphId::new(0), 0.6, 0.0, 0.0, 0.0, 0..1, None),
+        appearance,
+    };
+
+    surface.draw_glyphs(
+        Point::from_xy(0.0, 100.0),
+        &[glyph],
+        font.clone(),
+        "A",
+        20.0,
+        false,
+    );
+    surface.finish();
+    page.finish();
+
+    assert_eq!(
+        validation_errors(document.finish()),
+        vec![ValidationError::ContainsNotDefGlyph(
+            font,
+            None,
+            "A".to_string()
         )]
     )
 }

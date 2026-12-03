@@ -36,7 +36,7 @@ use crate::serialize::SerializeContext;
 use crate::stream::{Stream, StreamBuilder};
 use crate::tagging::ArtifactType;
 use crate::text::Font;
-use crate::text::{draw_glyph, Glyph};
+use crate::text::{draw_glyph, glyph_origins, outline, takes_surface_paint, Glyph};
 #[cfg(feature = "simple-text")]
 use crate::text::{shape::naive_shape, TextDirection};
 
@@ -285,28 +285,34 @@ impl<'a> Surface<'a> {
         font: Font,
         font_size: f32,
     ) {
-        let (mut cur_x, mut cur_y) = (start.x, start.y);
-
-        for glyph in glyphs {
-            let mut base_transform = tiny_skia_path::Transform::from_translate(
-                cur_x + glyph.x_offset(font_size),
-                cur_y - glyph.y_offset(font_size),
-            );
-            base_transform = base_transform.pre_concat(tiny_skia_path::Transform::from_scale(
-                font_size / font.units_per_em(),
-                -font_size / font.units_per_em(),
-            ));
-            draw_glyph(
-                font.clone(),
-                context_color,
-                glyph.glyph_id(),
-                Transform::from_tsp(base_transform),
-                self,
-            );
-
-            cur_x += glyph.x_advance(font_size);
-            cur_y -= glyph.y_advance(font_size);
+        for (glyph, origin) in glyph_origins(start, font_size, glyphs) {
+            if let Some(appearance) = glyph.appearance() {
+                self.push_transform(&appearance.placement(origin, font_size));
+                self.draw_graphic(appearance.graphic().clone());
+                self.pop();
+            } else {
+                draw_glyph(
+                    font.clone(),
+                    context_color,
+                    glyph.glyph_id(),
+                    glyph_transform(&font, origin, font_size),
+                    self,
+                );
+            }
         }
+    }
+
+    // Glyphs with their own paint, like color glyphs, don't take part in the
+    // stroke, so we only stroke the outlines of the others.
+    fn stroke_outlines(&mut self, glyphs: &[impl Glyph], start: Point, font: Font, font_size: f32) {
+        let fill = self.fill.take();
+        for (glyph, origin) in glyph_origins(start, font_size, glyphs) {
+            if takes_surface_paint(glyph, &font) {
+                let transform = glyph_transform(&font, origin, font_size);
+                outline::draw_glyph(font.clone(), glyph.glyph_id(), transform, self);
+            }
+        }
+        self.fill = fill;
     }
 
     /// Draw a sequence of glyphs using the currently active fill and/or stroke.
@@ -314,6 +320,9 @@ impl<'a> Surface<'a> {
     /// This is a very low-level method, which gives you full control over how to place
     /// the glyphs that make up the text. This means that you must have your own text processing
     /// logic for dealing with bidirectional text, font fallback, text layouting, etc.
+    ///
+    /// Glyphs with a [`GlyphAppearance`](crate::text::GlyphAppearance) bring their own
+    /// paint, like color glyphs, so the fill and stroke don't apply to them.
     pub fn draw_glyphs(
         &mut self,
         start: Point,
@@ -345,7 +354,7 @@ impl<'a> Surface<'a> {
                             font_size,
                         );
 
-                        self.outline_glyphs(glyphs, context_color, start, font, font_size);
+                        self.stroke_outlines(glyphs, start, font, font_size);
                     } else {
                         self.bd.get_mut().draw_glyphs(
                             start,
@@ -669,6 +678,16 @@ impl<'a> Surface<'a> {
 
         complex_fill || complex_stroke
     }
+}
+
+fn glyph_transform(font: &Font, origin: Point, font_size: f32) -> Transform {
+    let base_transform = tiny_skia_path::Transform::from_translate(origin.x, origin.y);
+    Transform::from_tsp(
+        base_transform.pre_concat(tiny_skia_path::Transform::from_scale(
+            font_size / font.units_per_em(),
+            -font_size / font.units_per_em(),
+        )),
+    )
 }
 
 impl Drop for Surface<'_> {

@@ -35,9 +35,8 @@ use crate::resource::{Resource, ResourceDictionaryBuilder};
 use crate::serialize::{MaybeDeviceColorSpace, SerializeContext};
 use crate::stream::Stream;
 use crate::text::group::{use_text_spanner, GlyphGroup, GlyphGrouper, GlyphSpan, GlyphSpanner};
-use crate::text::type3::ColoredGlyph;
+use crate::text::{glyph_origins, Glyph, GlyphId, PDFGlyph};
 use crate::text::{Font, FontContainer, FontIdentifier, PdfFont, PDF_UNITS_PER_EM};
-use crate::text::{Glyph, GlyphId};
 use crate::util::{calculate_stroke_bbox, NameExt};
 
 pub(crate) struct ContentBuilder {
@@ -558,18 +557,26 @@ impl ContentBuilder {
     /// can be encoded with one text showing operator.
     #[allow(clippy::too_many_arguments)]
     #[inline(always)]
-    fn encode_consecutive_glyph_run(
+    fn encode_consecutive_glyph_run<G: Glyph>(
         &mut self,
         sc: &mut SerializeContext,
         cur_x: &mut f32,
         cur_y: f32,
         font_identifier: FontIdentifier,
+        font_container: &FontContainer,
         pdf_font: &dyn PdfFont,
         size: f32,
         context_color: rgb::Color,
-        glyphs: &[impl Glyph],
+        glyphs: &[G],
         text: &str,
     ) {
+        let code = |glyph: &G| {
+            let (_, code) = font_container
+                .get_glyph(glyph, context_color, text)
+                .expect("the spanner added every glyph");
+            code
+        };
+
         let font_name = self
             .rd_builder
             .register_resource(sc.register_font_identifier(font_identifier));
@@ -596,31 +603,21 @@ impl ContentBuilder {
         // only if `TJ` is used. With `Tj`, it's fine.
         if let [glyph] = glyphs {
             if approx_eq!(f32, glyph.x_offset(1.0), 0.0, epsilon = 0.001) {
-                self.encode_single_glyph(cur_x, pdf_font, size, context_color, glyph);
+                self.encode_single_glyph(cur_x, code(glyph), size, glyph);
                 return;
             }
         }
 
-        self.encode_glyphs_with_individual_positioning(
-            cur_x,
-            pdf_font,
-            size,
-            context_color,
-            glyphs,
-        );
+        self.encode_glyphs_with_individual_positioning(cur_x, pdf_font, size, glyphs, code);
     }
 
     fn encode_single_glyph(
         &mut self,
         cur_x: &mut f32,
-        pdf_font: &dyn PdfFont,
+        pdf_glyph: PDFGlyph,
         size: f32,
-        context_color: rgb::Color,
         glyph: &impl Glyph,
     ) {
-        let pdf_glyph = pdf_font
-            .get_gid(ColoredGlyph::new(glyph.glyph_id(), context_color))
-            .unwrap();
         self.scratch.clear();
         let encoded = &mut self.scratch;
         pdf_glyph.encode_into(encoded);
@@ -628,13 +625,13 @@ impl ContentBuilder {
         *cur_x += glyph.x_advance(size);
     }
 
-    fn encode_glyphs_with_individual_positioning(
+    fn encode_glyphs_with_individual_positioning<G: Glyph>(
         &mut self,
         cur_x: &mut f32,
         pdf_font: &dyn PdfFont,
         size: f32,
-        context_color: rgb::Color,
-        glyphs: &[impl Glyph],
+        glyphs: &[G],
+        code: impl Fn(&G) -> PDFGlyph,
     ) {
         self.scratch.clear();
         let encoded = &mut self.scratch;
@@ -644,17 +641,12 @@ impl ContentBuilder {
         let mut items = positioned.items();
 
         for glyph in glyphs {
-            let pdf_glyph = pdf_font
-                .get_gid(ColoredGlyph::new(glyph.glyph_id(), context_color))
-                .unwrap();
+            let pdf_glyph = code(glyph);
 
             let scale = |val| val * pdf_font.units_per_em();
 
             let x_advance = scale(glyph.x_advance(1.0));
-            let font_advance = pdf_font
-                .font()
-                .advance_width(glyph.glyph_id())
-                .map(|n| scale(n / pdf_font.font().units_per_em()));
+            let font_advance = pdf_font.advance_width(pdf_glyph);
             let x_offset = scale(glyph.x_offset(1.0));
 
             adjustment += x_offset;
@@ -813,7 +805,12 @@ impl ContentBuilder {
 
         // Segment into glyph runs that can be encoded in one go using a PDF
         // text showing operator (i.e. no y shift, same Type3 font, etc.)
-        let segmented = GlyphGrouper::new(font_container.clone(), context_color, fragment.glyphs());
+        let segmented = GlyphGrouper::new(
+            font_container.clone(),
+            context_color,
+            fragment.glyphs(),
+            text,
+        );
 
         for glyph_group in segmented {
             self.fill_stroke_glyph_group(
@@ -872,6 +869,7 @@ impl ContentBuilder {
             cur_x,
             *cur_y - glyph_group.y_offset * font_size,
             glyph_group.font_identifier,
+            &borrowed,
             pdf_font,
             font_size,
             context_color,
@@ -1334,35 +1332,20 @@ impl ContentBuilder {
 // even underestimate), but it should be good enough for the majority of the cases.
 // TODO: Improve this so that `zalgo_text` test case shows up fully in the reference image.
 fn get_glyphs_bbox(glyphs: &[impl Glyph], x: f32, y: f32, size: f32, font: Font) -> Rect {
-    let font_bbox = font.bbox();
-    let (mut bl, mut bt, mut br, mut bb) = font_bbox
-        .transform(Transform::from_scale(
-            size / font.units_per_em(),
-            -size / font.units_per_em(),
-        ))
-        .and_then(|b| b.transform(Transform::from_translate(x, y)))
-        .map(|b| (b.left(), b.top(), b.right(), b.bottom()))
-        .unwrap_or((x, y, x + 1.0, y + 1.0));
+    let scale = size / font.units_per_em();
+    let font_box = font.bbox().transform(Transform::from_scale(scale, -scale));
+    let start = Point::from_xy(x, y);
 
-    let mut x = x;
-    let mut y = y;
-
-    for glyph in glyphs {
-        let xo = glyph.x_offset(size);
-        let xa = glyph.x_advance(size);
-        let yo = glyph.y_offset(size);
-        let ya = glyph.y_advance(size);
-
-        x += xa;
-        y -= ya;
-
-        bl = bl.min(x + xo);
-        br = br.max(x + xo);
-        bt = bt.min(y - yo);
-        bb = bb.max(y - yo);
-    }
-
-    Rect::from_ltrb(bl, bt, br, bb).unwrap()
+    glyph_origins(start, size, glyphs)
+        .filter_map(|(glyph, origin)| match glyph.appearance() {
+            Some(appearance) => appearance.ink_bounds(origin, size),
+            None => font_box?.transform(Transform::from_translate(origin.x, origin.y)),
+        })
+        .reduce(|mut bbox, ink| {
+            bbox.expand(&ink);
+            bbox
+        })
+        .unwrap_or_else(|| Rect::from_xywh(x, y, 1.0, 1.0).unwrap())
 }
 
 pub(crate) fn set_solid_fill(content: &mut Content, color_space: ContentColorSpace, color: &Color) {

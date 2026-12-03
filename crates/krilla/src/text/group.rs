@@ -3,7 +3,6 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use crate::color::rgb;
-use crate::text::type3::ColoredGlyph;
 use crate::text::Glyph;
 use crate::text::{FontContainer, FontIdentifier};
 
@@ -105,8 +104,7 @@ where
         where
             U: Glyph,
         {
-            let (identifier, pdf_glyph) =
-                font_container.add_glyph(ColoredGlyph::new(g.glyph_id(), context_color));
+            let (identifier, pdf_glyph) = font_container.add_glyph(g, context_color, text);
             let pdf_font = font_container
                 .get_from_identifier_mut(identifier.clone())
                 .unwrap();
@@ -116,7 +114,10 @@ where
             let codepoints = pdf_font.get_codepoints(pdf_glyph);
             // Check if the glyph has already been assigned codepoints that don't match the
             // one we are seeing right now.
-            let incompatible_codepoint = codepoints.is_some_and(|c| c != text);
+            // A new mapping that leaves out some characters (see `mapped_text`) also
+            // needs `ActualText` for them.
+            let incompatible_codepoint = codepoints.is_some_and(|c| c != text)
+                || (codepoints.is_none() && mapped_text(text) != text);
 
             // Only set the codepoint if there isn't a previous, different mapping.
             //
@@ -132,11 +133,10 @@ where
             // to have a valid codepoint mapping. So in this case, we still add the codepoints
             // to each glyph in the cluster, this will result in worse copy-pasting in viewers
             // that don't support `ActualText`.
-            if !incompatible_codepoint
+            if codepoints.is_none()
                 && (previous_range != Some(range.clone()) || forbid_invalid_codepoints)
-                && codepoints != Some(text)
             {
-                pdf_font.set_codepoints(pdf_glyph, text.to_string(), g.location());
+                pdf_font.set_codepoints(pdf_glyph, mapped_text(text).to_string(), g.location());
             }
 
             (range, incompatible_codepoint)
@@ -296,6 +296,7 @@ where
     font_container: Rc<RefCell<FontContainer>>,
     context_color: rgb::Color,
     slice: &'a [T],
+    text: &'a str,
 }
 
 impl<'a, T> GlyphGrouper<'a, T>
@@ -306,11 +307,13 @@ where
         font_container: Rc<RefCell<FontContainer>>,
         context_color: rgb::Color,
         slice: &'a [T],
+        text: &'a str,
     ) -> Self {
         Self {
             font_container,
             context_color,
             slice,
+            text,
         }
     }
 }
@@ -332,14 +335,16 @@ where
             let first = get_glyph_props(
                 iter.next()?,
                 self.context_color,
-                &mut self.font_container.borrow_mut(),
+                &self.font_container.borrow(),
+                self.text,
             );
 
             for next in iter {
                 let temp_glyph = get_glyph_props(
                     next,
                     self.context_color,
-                    &mut self.font_container.borrow_mut(),
+                    &self.font_container.borrow(),
+                    self.text,
                 );
 
                 // If either of those is different, we need to start a new subrun.
@@ -375,15 +380,14 @@ pub(crate) struct GlyphProps {
 pub(crate) fn get_glyph_props<U>(
     g: &U,
     context_color: rgb::Color,
-    font_container: &mut FontContainer,
+    font_container: &FontContainer,
+    text: &str,
 ) -> GlyphProps
 where
     U: Glyph,
 {
     // Safe because we've already added all glyphs in the text spanner.
-    let font_identifier = font_container
-        .font_identifier(ColoredGlyph::new(g.glyph_id(), context_color))
-        .unwrap();
+    let (font_identifier, _) = font_container.get_glyph(g, context_color, text).unwrap();
 
     GlyphProps {
         font_identifier,
@@ -443,8 +447,7 @@ fn check_text_span_prop(
     font_container: &mut FontContainer,
     do_text_span: &mut bool,
 ) {
-    let (identifier, pdf_glyph) =
-        font_container.add_glyph(ColoredGlyph::new(glyph.glyph_id(), context_color));
+    let (identifier, pdf_glyph) = font_container.add_glyph(glyph, context_color, text);
     let pdf_font = font_container
         .get_from_identifier_mut(identifier.clone())
         .unwrap();
@@ -458,6 +461,62 @@ fn check_text_span_prop(
         // use a text span.
         *do_text_span = true;
     } else if codepoints.is_none() {
-        pdf_font.set_codepoints(pdf_glyph, text.to_string(), glyph.location());
+        // Characters left out of the mapping need a text span as well.
+        *do_text_span |= mapped_text(text) != text;
+        pdf_font.set_codepoints(pdf_glyph, mapped_text(text).to_string(), glyph.location());
+    }
+}
+
+/// The text a glyph's `ToUnicode` entry carries for `text`.
+///
+/// pdf.js drops any glyph whose mapping ends in a format character, such as a
+/// zero-width space, a soft hyphen or an emoji tag, together with the
+/// characters before it. Those trailing characters therefore go to
+/// `/ActualText` only, unless they are all there is.
+fn mapped_text(text: &str) -> &str {
+    match text.trim_end_matches(is_format_character) {
+        "" => text,
+        visible => visible,
+    }
+}
+
+/// Whether `c` has the Unicode general category `Cf` (format).
+fn is_format_character(c: char) -> bool {
+    matches!(
+        c,
+        '\u{00AD}'
+            | '\u{0600}'..='\u{0605}'
+            | '\u{061C}'
+            | '\u{06DD}'
+            | '\u{070F}'
+            | '\u{0890}'..='\u{0891}'
+            | '\u{08E2}'
+            | '\u{180E}'
+            | '\u{200B}'..='\u{200F}'
+            | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{2064}'
+            | '\u{2066}'..='\u{206F}'
+            | '\u{FEFF}'
+            | '\u{FFF9}'..='\u{FFFB}'
+            | '\u{110BD}'
+            | '\u{110CD}'
+            | '\u{13430}'..='\u{1343F}'
+            | '\u{1BCA0}'..='\u{1BCA3}'
+            | '\u{1D173}'..='\u{1D17A}'
+            | '\u{E0001}'
+            | '\u{E0020}'..='\u{E007F}'
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::mapped_text;
+
+    #[test]
+    fn mapped_text_without_trailing_format_characters() {
+        assert_eq!(mapped_text("a\u{200B}"), "a");
+        assert_eq!(mapped_text("e\u{AD}"), "e");
+        assert_eq!(mapped_text("👨\u{200D}👩"), "👨\u{200D}👩");
+        assert_eq!(mapped_text("\u{200B}"), "\u{200B}");
     }
 }

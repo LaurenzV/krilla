@@ -34,8 +34,8 @@ endobj
 <<
   /ProcSet [/PDF /Text /ImageC /ImageB]
   /XObject <<
-    /x0 13 0 R
-    /x1 14 0 R
+    /x0 14 0 R
+    /x1 15 0 R
   >>
 >>
 endobj
@@ -45,10 +45,10 @@ endobj
   /Type /FontDescriptor
   /FontName /TwitterColorEmojiSVGinOT
   /Flags 131076
-  /FontBBox [-0.00000000000020210994 -402.84998 2048 1645.15]
+  /FontBBox [-0.000000000000098686494 -196.70409 1000 803.2959]
   /ItalicAngle 0
-  /Ascent 1645.15
-  /Descent -402.84998
+  /Ascent 803.2959
+  /Descent -196.70409
   /FontFamily (TwitterColorEmojiSVGinOT)
   /FontStretch /Normal
   /FontWeight 400
@@ -61,20 +61,21 @@ endobj
   /Subtype /Type3
   /Resources 5 0 R
   /Name /TwitterColorEmojiSVGinOT
-  /FontBBox [-0.00000000000020210994 -402.84998 2048 1645.15]
-  /ToUnicode 11 0 R
-  /FontMatrix [0.00048828125 0 0 0.00048828125 0 0]
+  /FontBBox [-0.000000000000098686494 -196.70409 1000 803.2959]
+  /ToUnicode 12 0 R
+  /FontMatrix [0.001 0 0 0.001 0 0]
   /FirstChar 0
-  /LastChar 1
-  /Widths [2048 2048]
+  /LastChar 2
+  /Widths [500 1000 1000]
   /FontDescriptor 6 0 R
   /CharProcs <<
     /g0 9 0 R
     /g1 10 0 R
+    /g2 11 0 R
   >>
   /Encoding <<
     /Type /Encoding
-    /Differences [0 /g0 /g1]
+    /Differences [0 /g0 /g1 /g2]
   >>
 >>
 endobj
@@ -85,31 +86,42 @@ endobj
   /Resources 2 0 R
   /MediaBox [0 0 200 200]
   /Parent 1 0 R
-  /Contents 12 0 R
+  /Contents 13 0 R
 >>
 endobj
 
 9 0 obj
 <<
-  /Length 16
+  /Length 8
 >>
 stream
-2048 0 d0
-/x0 Do
+500 0 d0
 endstream
 endobj
 
 10 0 obj
 <<
-  /Length 16
+  /Length 49
 >>
 stream
-2048 0 d0
-/x1 Do
+1000 0 d0
+0.48828125 0 0 0.48828125 0 0 cm
+/x0 Do
 endstream
 endobj
 
 11 0 obj
+<<
+  /Length 49
+>>
+stream
+1000 0 d0
+0.48828125 0 0 0.48828125 0 0 cm
+/x1 Do
+endstream
+endobj
+
+12 0 obj
 <<
   /Length 633
   /Type /CMap
@@ -139,8 +151,8 @@ end def
 <00> <FF>
 endcodespacerange
 2 beginbfchar
-<00> <D83DDE00>
-<01> <D83DDE03>
+<01> <D83DDE00>
+<02> <D83DDE03>
 endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
@@ -151,7 +163,7 @@ end
 endstream
 endobj
 
-12 0 obj
+13 0 obj
 <<
   /Length 79
 >>
@@ -163,13 +175,13 @@ BT
 0 Tr
 /f0 25 Tf
 1 0 0 -1 0 25 Tm
-[(\000\001)] TJ
+[(\001\002)] TJ
 ET
 Q
 endstream
 endobj
 
-13 0 obj
+14 0 obj
 <<
   /Length 1086
   /Type /XObject
@@ -238,7 +250,7 @@ Q
 endstream
 endobj
 
-14 0 obj
+15 0 obj
 <<
   /Length 956
   /Type /XObject
@@ -306,7 +318,7 @@ Q
 endstream
 endobj
 
-15 0 obj
+16 0 obj
 <<
   /Type /Catalog
   /Pages 1 0 R
@@ -314,7 +326,7 @@ endobj
 endobj
 
 xref
-0 16
+0 17
 0000000000 65535 f
 0000000016 00000 n
 0000000080 00000 n
@@ -322,21 +334,22 @@ xref
 0000000234 00000 n
 0000000296 00000 n
 0000000407 00000 n
-0000000708 00000 n
-0000001143 00000 n
-0000001259 00000 n
-0000001328 00000 n
-0000001398 00000 n
-0000002111 00000 n
-0000002244 00000 n
-0000003497 00000 n
-0000004597 00000 n
+0000000711 00000 n
+0000001155 00000 n
+0000001271 00000 n
+0000001331 00000 n
+0000001434 00000 n
+0000001537 00000 n
+0000002250 00000 n
+0000002383 00000 n
+0000003636 00000 n
+0000004736 00000 n
 trailer
 <<
-  /Size 16
-  /Root 15 0 R
-  /ID [(jx0reMcJltUBx6dm5XzoIg==) (jx0reMcJltUBx6dm5XzoIg==)]
+  /Size 17
+  /Root 16 0 R
+  /ID [(arcyonoqUgJYhfIANHG65w==) (arcyonoqUgJYhfIANHG65w==)]
 >>
 startxref
-4652
+4791
 %%EOF

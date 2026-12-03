@@ -28,7 +28,7 @@ endobj
 <<
   /ProcSet [/PDF /Text /ImageC /ImageB]
   /XObject <<
-    /x0 10 0 R
+    /x0 11 0 R
   >>
 >>
 endobj
@@ -39,18 +39,19 @@ endobj
   /Subtype /Type3
   /Resources 4 0 R
   /Name /TwitterColorEmojiSVGinOT
-  /FontBBox [-0.00000000000020210994 -402.84998 2048 1645.15]
-  /ToUnicode 8 0 R
-  /FontMatrix [0.00048828125 0 0 0.00048828125 0 0]
+  /FontBBox [-0.000000000000098686494 -196.70409 1000 803.2959]
+  /ToUnicode 9 0 R
+  /FontMatrix [0.001 0 0 0.001 0 0]
   /FirstChar 0
-  /LastChar 0
-  /Widths [2048]
+  /LastChar 1
+  /Widths [500 1000]
   /CharProcs <<
     /g0 7 0 R
+    /g1 8 0 R
   >>
   /Encoding <<
     /Type /Encoding
-    /Differences [0 /g0]
+    /Differences [0 /g0 /g1]
   >>
 >>
 endobj
@@ -61,21 +62,31 @@ endobj
   /Resources 2 0 R
   /MediaBox [0 0 200 200]
   /Parent 1 0 R
-  /Contents 9 0 R
+  /Contents 10 0 R
 >>
 endobj
 
 7 0 obj
 <<
-  /Length 16
+  /Length 8
 >>
 stream
-2048 0 d0
-/x0 Do
+500 0 d0
 endstream
 endobj
 
 8 0 obj
+<<
+  /Length 49
+>>
+stream
+1000 0 d0
+0.48828125 0 0 0.48828125 0 0 cm
+/x0 Do
+endstream
+endobj
+
+9 0 obj
 <<
   /Length 617
   /Type /CMap
@@ -105,7 +116,7 @@ end def
 <00> <FF>
 endcodespacerange
 1 beginbfchar
-<00> <D83DDE00>
+<01> <D83DDE00>
 endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
@@ -116,7 +127,7 @@ end
 endstream
 endobj
 
-9 0 obj
+10 0 obj
 <<
   /Length 73
 >>
@@ -128,13 +139,13 @@ BT
 0 Tr
 /f0 25 Tf
 1 0 0 -1 0 25 Tm
-(\000) Tj
+(\001) Tj
 ET
 Q
 endstream
 endobj
 
-10 0 obj
+11 0 obj
 <<
   /Length 1086
   /Type /XObject
@@ -203,7 +214,7 @@ Q
 endstream
 endobj
 
-11 0 obj
+12 0 obj
 <<
   /Type /Catalog
   /Pages 1 0 R
@@ -211,25 +222,26 @@ endobj
 endobj
 
 xref
-0 12
+0 13
 0000000000 65535 f
 0000000016 00000 n
 0000000080 00000 n
 0000000172 00000 n
 0000000234 00000 n
 0000000330 00000 n
-0000000716 00000 n
-0000000831 00000 n
+0000000724 00000 n
+0000000840 00000 n
 0000000900 00000 n
-0000001596 00000 n
-0000001722 00000 n
-0000002975 00000 n
+0000001002 00000 n
+0000001698 00000 n
+0000001825 00000 n
+0000003078 00000 n
 trailer
 <<
-  /Size 12
-  /Root 11 0 R
-  /ID [(boVHJRq1xI6S0ASuBHDSzQ==) (boVHJRq1xI6S0ASuBHDSzQ==)]
+  /Size 13
+  /Root 12 0 R
+  /ID [(TX/Zn8Tb7VUO7SJ+h5z3KQ==) (TX/Zn8Tb7VUO7SJ+h5z3KQ==)]
 >>
 startxref
-3030
+3133
 %%EOF
