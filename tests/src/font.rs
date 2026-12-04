@@ -76,13 +76,13 @@ mod colr {
     use krilla::color::rgb;
     use krilla::geom::Point;
     use krilla::num::NormalizedF32;
-    use krilla::page::{Page, PageSettings};
+    use krilla::page::PageSettings;
     use krilla::paint::Stroke;
     use krilla::surface::Surface;
     use krilla::text::TextDirection;
     use krilla::text::{Font, GlyphId, KrillaGlyph, Palette};
     use krilla::Document;
-    use krilla_macros::{snapshot, visreg};
+    use krilla_macros::visreg;
     use skrifa::raw::TableProvider;
     use skrifa::{FontRef, MetadataProvider};
 
@@ -119,9 +119,8 @@ mod colr {
         all_glyphs_to_pdf(font_data, Some(glyphs), false, document);
     }
 
-    #[snapshot]
-    fn font_palette(page: &mut Page) {
-        let mut surface = page.surface();
+    #[visreg(width = 200, height = 70)]
+    fn font_palette(surface: &mut Surface) {
         let font = Font::new(COLR_EXTRA.clone(), 0).unwrap();
         let glyph = KrillaGlyph::new(GlyphId::new(1), 0.0, 0.0, 0.0, 0.0, 0..0, None);
         let glyphs = [glyph];

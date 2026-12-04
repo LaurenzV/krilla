@@ -46,7 +46,7 @@ impl ColoredGlyph {
         Self {
             glyph_id,
             context_color,
-            font_palette,
+            font_palette: font_palette.filter(|p| !p.is_default()),
         }
     }
 }

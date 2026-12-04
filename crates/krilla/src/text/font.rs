@@ -345,6 +345,10 @@ impl Palette {
         Self(Arc::new(Prehashed::new(repr)))
     }
 
+    pub(crate) fn is_default(&self) -> bool {
+        self.0.index == 0 && self.0.overrides.is_empty()
+    }
+
     /// Return the color at the given index.
     pub(crate) fn color(
         &self,

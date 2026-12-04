@@ -139,7 +139,7 @@ impl<'a> Surface<'a> {
         self.stroke.as_ref()
     }
 
-    /// Set the font palette that that should be used for color glyph drawing operations.
+    /// Set the font palette that should be used for color glyph drawing operations.
     ///
     /// You can set it to `None` to use the default (first) palette.
     pub fn set_font_palette(&mut self, font_palette: Option<Palette>) {
