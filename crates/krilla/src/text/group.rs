@@ -120,10 +120,9 @@ where
 
             let range = g.text_range().clone();
             let text = &text[range.clone()];
+            // The `.notdef` glyph has no fixed Unicode mapping, so it never gets a `ToUnicode`
+            // entry and needs to be spanned instead.
             if matches!(pdf_glyph, PDFGlyph::Cid(0)) {
-                // CID 0 is `.notdef`, which has no `ToUnicode` entry in a CID font.
-                // Wrap it in `/ActualText` whenever it carries text so each occurrence
-                // preserves its own Unicode mapping instead of sharing one CMap entry.
                 return (range, !text.is_empty());
             }
 
@@ -491,9 +490,7 @@ fn check_text_span_prop(
     let text = &text[range.clone()];
 
     if matches!(pdf_glyph, PDFGlyph::Cid(0)) {
-        if !text.is_empty() {
-            *do_text_span = true;
-        }
+        *do_text_span |= !text.is_empty();
         return;
     }
 
