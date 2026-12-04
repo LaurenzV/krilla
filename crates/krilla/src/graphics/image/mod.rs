@@ -12,12 +12,11 @@ mod png;
 
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
-use std::io::{Cursor, Write};
+use std::io::Cursor;
 use std::ops::DerefMut;
 use std::sync::Arc;
 
 use ::png::{BitDepth, ColorType, Transformations};
-use flate2::write::ZlibEncoder;
 use pdf_writer::{Dict, Finish, Name, Ref, Str};
 use zune_jpeg::zune_core::colorspace::ColorSpace;
 use zune_jpeg::JpegDecoder;
@@ -29,7 +28,7 @@ use crate::graphics::color::DEVICE_GRAY;
 use crate::graphics::color::{cmyk, luma, rgb};
 use crate::graphics::icc::{GenericICCProfile, ICCBasedColorSpace, ICCProfile};
 use crate::serialize::{MaybeDeviceColorSpace, SerializeContext};
-use crate::stream::{deflate_encode, deflate_encoder, FilterStreamBuilder};
+use crate::stream::{deflate_encode, DeflateEncoder, FilterStreamBuilder};
 use crate::util::{Deferred, NameExt, SipHashable};
 use crate::Data;
 
@@ -833,25 +832,25 @@ fn handle_image(
 }
 
 struct ImageChannelEncoder {
-    encoder: ZlibEncoder<Vec<u8>>,
+    encoder: DeflateEncoder,
     buffer: Vec<u8>,
 }
 
 impl ImageChannelEncoder {
     fn new(capacity: usize) -> Self {
         Self {
-            encoder: deflate_encoder(),
+            encoder: DeflateEncoder::new(),
             buffer: Vec::with_capacity(capacity),
         }
     }
 
     fn encode_batch(&mut self) {
-        self.encoder.write_all(&self.buffer).unwrap();
+        self.encoder.write_all(&self.buffer);
         self.buffer.clear();
     }
 
     fn finish(self) -> Vec<u8> {
-        self.encoder.finish().unwrap()
+        self.encoder.finish()
     }
 }
 
