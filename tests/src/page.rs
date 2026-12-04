@@ -54,6 +54,17 @@ fn page_label_restarted_numbering(d: &mut Document) {
 }
 
 #[snapshot(document)]
+fn page_label_without_offset(d: &mut Document) {
+    for _ in 0..3 {
+        let settings = PageSettings::from_wh(200.0, 200.0)
+            .unwrap()
+            .with_page_label(PageLabel::new(Some(NumberingStyle::Arabic), None, None));
+
+        d.start_page_with(settings);
+    }
+}
+
+#[snapshot(document)]
 fn page_label_after_embedded_page(document: &mut Document) {
     let pdf = load_pdf("empty_pdf.pdf");
     document.embed_pdf_pages(&pdf, &[0]);

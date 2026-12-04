@@ -575,11 +575,25 @@ impl PageLabel {
             label.prefix(TextStr(prefix));
         }
 
-        if let Some(offset) = self.offset.and_then(|o| i32::try_from(o.get()).ok()) {
+        if let Some(offset) = self.pdf_offset() {
             label.offset(offset);
         }
 
         label.finish();
+    }
+
+    fn pdf_offset(&self) -> Option<i32> {
+        self.offset.and_then(|o| i32::try_from(o.get()).ok())
+    }
+
+    fn start(&self) -> u64 {
+        self.pdf_offset().map_or(1, |n| n as u64)
+    }
+
+    fn continued_by(&self, next: &PageLabel, distance: usize) -> bool {
+        self.style == next.style
+            && self.prefix == next.prefix
+            && (self.style.is_none() || self.start() + distance as u64 == next.start())
     }
 }
 
@@ -605,25 +619,15 @@ impl<'a> PageLabelContainer<'a> {
     ) {
         // Will always contain at least one entry, since we ensured that a PageLabelContainer cannot
         // be empty
-        let mut filtered_entries = vec![];
-        let mut prev: Option<(usize, PageLabel)> = None;
+        let mut ranges: Vec<(usize, &PageLabel)> = vec![];
 
         for (i, label) in self.labels.iter().enumerate() {
-            if let Some((prev_i, n_prev)) = &prev {
-                // A label only continues the previous range if its offset is the one
-                // that range already assigns to this page.
-                let distance = (i - prev_i) as u64;
-                if n_prev.style != label.style
-                    || n_prev.prefix != label.prefix
-                    || n_prev.offset.map(|n| u64::from(n.get()) + distance)
-                        != label.offset.map(|n| u64::from(n.get()))
-                {
-                    filtered_entries.push((i, label.clone()));
-                    prev = Some((i, label.clone()));
-                }
-            } else {
-                filtered_entries.push((i, label.clone()));
-                prev = Some((i, label.clone()));
+            let continues = ranges
+                .last()
+                .is_some_and(|&(start, first)| first.continued_by(label, i - start));
+
+            if !continues {
+                ranges.push((i, label));
             }
         }
 
@@ -631,8 +635,8 @@ impl<'a> PageLabelContainer<'a> {
         let mut num_tree = chunk.indirect(root_ref).start::<NumberTree<Ref>>();
         let mut nums = num_tree.nums();
 
-        for (page_num, label) in filtered_entries {
-            let label_ref = sc.register_page_label(chunk_container, label);
+        for (page_num, label) in ranges {
+            let label_ref = sc.register_page_label(chunk_container, label.clone());
             nums.insert(page_num as i32, label_ref);
         }
 
