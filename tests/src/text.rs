@@ -416,6 +416,28 @@ fn text_mixed_ttf_ebdt_font(surface: &mut Surface) {
     );
 }
 
+fn text_notdef_impl(page: &mut Page, font_data: Data) {
+    let mut surface = page.surface();
+    surface.draw_text(
+        Point::from_xy(0.0, 50.0),
+        Font::new(font_data, 0).unwrap(),
+        16.0,
+        "a你好你",
+        false,
+        TextDirection::Auto,
+    );
+}
+
+#[snapshot]
+fn text_notdef_cff(page: &mut Page) {
+    text_notdef_impl(page, LATIN_MODERN_ROMAN.clone());
+}
+
+#[snapshot]
+fn text_notdef_ttf(page: &mut Page) {
+    text_notdef_impl(page, NOTO_SANS.clone());
+}
+
 // See https://github.com/typst/typst/pull/5420#issuecomment-2768899483.
 // Make sure snapshot is stable.
 #[test]

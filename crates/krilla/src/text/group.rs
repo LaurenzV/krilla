@@ -5,7 +5,7 @@ use std::rc::Rc;
 use crate::color::rgb;
 use crate::text::type3::ColoredGlyph;
 use crate::text::Glyph;
-use crate::text::{FontContainer, FontIdentifier, Palette};
+use crate::text::{FontContainer, FontIdentifier, PDFGlyph, Palette};
 
 pub(crate) enum GlyphSpan<'a, T>
 where
@@ -120,6 +120,12 @@ where
 
             let range = g.text_range().clone();
             let text = &text[range.clone()];
+            // The `.notdef` glyph has no fixed Unicode mapping, so it never gets a `ToUnicode`
+            // entry and needs to be spanned instead.
+            if matches!(pdf_glyph, PDFGlyph::Cid(0)) {
+                return (range, !text.is_empty());
+            }
+
             let codepoints = pdf_font.get_codepoints(pdf_glyph);
             // Check if the glyph has already been assigned codepoints that don't match the
             // one we are seeing right now.
@@ -482,6 +488,12 @@ fn check_text_span_prop(
 
     let range = glyph.text_range().clone();
     let text = &text[range.clone()];
+
+    if matches!(pdf_glyph, PDFGlyph::Cid(0)) {
+        *do_text_span |= !text.is_empty();
+        return;
+    }
+
     let codepoints = pdf_font.get_codepoints(pdf_glyph);
 
     if codepoints.is_some_and(|t| t != text) {
