@@ -188,6 +188,8 @@ pub(crate) fn convert_blend_mode(blend_mode: &usvg::BlendMode) -> BlendMode {
         usvg::BlendMode::Saturation => BlendMode::Saturation,
         usvg::BlendMode::Color => BlendMode::Color,
         usvg::BlendMode::Luminosity => BlendMode::Luminosity,
+        // PDF has no additive blend mode.
+        usvg::BlendMode::PlusLighter => BlendMode::Normal,
     }
 }
 

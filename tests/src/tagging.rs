@@ -143,7 +143,12 @@ fn tagging_disabled_2(document: &mut Document) {
 
 pub(crate) fn sample_svg() -> usvg::Tree {
     let data = std::fs::read(SVGS_PATH.join("resvg_shapes_rect_simple_case.svg")).unwrap();
-    usvg::Tree::from_data(&data, &usvg::Options::default()).unwrap()
+    usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap()
 }
 
 #[snapshot(document)]

@@ -226,9 +226,7 @@ std::fs::write(path, &pdf).unwrap();
 ```
 
 # Safety
-krilla has zero usages of `unsafe` and forbids unsafe code via a crate-level attribute. krilla-svg has one direct usage of `unsafe`, which is needed when loading a font
-via `fontdb`. The only reason this is unsafe is that fonts can be memory-mapped,
-in which case other programs could tamper with that memory.
+krilla and krilla-svg have zero usages of `unsafe` and forbid unsafe code via a crate-level attribute.
 
 With that said, we do rely on crates such as `bytemuck` and `yoke` that do use unsafe code.
 
