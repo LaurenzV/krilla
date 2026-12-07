@@ -5,7 +5,7 @@ use krilla::surface::Surface;
 use usvg::ImageKind;
 
 use crate::util::RectExt;
-use crate::{group, ProcessContext};
+use crate::ProcessContext;
 
 /// Render an image into a surface.
 ///
@@ -42,7 +42,7 @@ pub(crate) fn render(
             let clip_path =
                 Rect::from_xywh(0.0, 0.0, t.size().width(), t.size().height())?.to_clip_path();
             surface.push_clip_path(&clip_path, &FillRule::NonZero);
-            group::render(t.root(), surface, process_context);
+            crate::render_tree(t, process_context.svg_settings, surface);
             surface.pop();
         }
     }

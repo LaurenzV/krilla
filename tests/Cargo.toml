@@ -15,7 +15,7 @@ krilla-svg = { workspace = true }
 krilla = { workspace = true, features = ["raster-images", "simple-text", "pdf"] }
 krilla-macros = { workspace = true }
 fontdb = { workspace = true }
-usvg = { workspace = true }
+usvg = { workspace = true, features = ["fontdb"] }
 skrifa = { workspace = true }
 oxipng = { workspace = true }
 image = { workspace = true, features = ["png"] }

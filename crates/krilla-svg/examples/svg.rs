@@ -2,28 +2,29 @@
 
 use std::path;
 use std::path::PathBuf;
-use std::sync::Arc;
 
 use krilla::geom::Size;
 use krilla::page::PageSettings;
 use krilla::Document;
-use krilla_svg::usvg::fontdb::Database;
 use krilla_svg::{usvg, SurfaceExt, SvgSettings};
 
 fn main() {
     // Load an SVG.
     let (svg_tree, svg_dpi) = {
-        let mut fontdb = Database::new();
-        fontdb.load_system_fonts();
-        let opts = usvg::Options {
-            fontdb: Arc::new(fontdb),
+        let opts = usvg::Options::default();
+        let font_resolver = usvg::FontdbResolver::system();
+        let resolvers = usvg::Resolvers {
+            font: &font_resolver,
             ..Default::default()
         };
 
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../assets/svgs/custom_integration_wikimedia_coat_of_the_arms_of_edinburgh_city_council.svg");
         let data = std::fs::read(&path).unwrap();
-        (usvg::Tree::from_data(&data, &opts).unwrap(), opts.dpi)
+        (
+            usvg::Tree::from_data(&data, &opts, &resolvers).unwrap(),
+            opts.dpi,
+        )
     };
 
     // Create a new document.

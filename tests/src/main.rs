@@ -841,18 +841,27 @@ pub fn square_stream(mut stream_builder: StreamBuilder, fill: Fill) -> Stream {
     stream_builder.finish()
 }
 
-pub static FONTDB: LazyLock<Arc<fontdb::Database>> = LazyLock::new(|| {
-    let mut fontdb = fontdb::Database::new();
-    fontdb.load_fonts_dir(ASSETS_PATH.join("svg_fonts"));
+pub static FONTS: LazyLock<usvg::FontdbResolver> = LazyLock::new(|| {
+    usvg::FontdbResolver::new(|| {
+        let mut fontdb = fontdb::Database::new();
+        fontdb.load_fonts_dir(ASSETS_PATH.join("svg_fonts"));
 
-    fontdb.set_serif_family("Noto Serif");
-    fontdb.set_sans_serif_family("Noto Sans");
-    fontdb.set_cursive_family("Yellowtail");
-    fontdb.set_fantasy_family("Sedgwick Ave Display");
-    fontdb.set_monospace_family("Noto Mono");
+        fontdb.set_serif_family("Noto Serif");
+        fontdb.set_sans_serif_family("Noto Sans");
+        fontdb.set_cursive_family("Yellowtail");
+        fontdb.set_fantasy_family("Sedgwick Ave Display");
+        fontdb.set_monospace_family("Noto Mono");
 
-    Arc::new(fontdb)
+        fontdb
+    })
 });
+
+pub fn resolvers() -> usvg::Resolvers<'static> {
+    usvg::Resolvers {
+        font: &*FONTS,
+        ..Default::default()
+    }
+}
 
 #[cfg(feature = "visreg")]
 pub(crate) fn svg_impl(name: &str, renderer: Backend, ignore_renderer: bool) {
@@ -860,14 +869,7 @@ pub(crate) fn svg_impl(name: &str, renderer: Backend, ignore_renderer: bool) {
     let mut d = Document::new_with(settings);
     let svg_path = ASSETS_PATH.join(format!("svgs/{name}.svg"));
     let data = std::fs::read(&svg_path).unwrap();
-    let tree = usvg::Tree::from_data(
-        &data,
-        &usvg::Options {
-            fontdb: FONTDB.clone(),
-            ..Default::default()
-        },
-    )
-    .unwrap();
+    let tree = usvg::Tree::from_data(&data, &usvg::Options::default(), &resolvers()).unwrap();
 
     let size = krilla::geom::Size::from_wh(tree.size().width(), tree.size().height()).unwrap();
     let mut page = d.start_page_with(PageSettings::from_wh(size.width(), size.height()).unwrap());

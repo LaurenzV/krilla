@@ -15,13 +15,14 @@ pub(crate) fn render(
     surface: &mut Surface,
     process_context: &ProcessContext,
 ) -> Option<()> {
-    let layer_bbox = group.layer_bounding_box().transform(group.transform())?;
+    let group_layer_bbox = group.layer_bounding_box()?;
+    let abs_layer_bbox = group.abs_layer_bounding_box()?;
+    let layer_bbox = group_layer_bbox.transform(group.transform())?;
 
     let raster_scale = {
         // Find out what dimensions the SVG will actually have in user space units inside of the
         // PDF.
-        let actual_bbox = group
-            .layer_bounding_box()
+        let actual_bbox = group_layer_bbox
             .transform(surface.ctm().to_usvg())?
             .transform(group.transform())?;
         // Calculate the necessary scale in the x/y direction, and take the maximum of that.
@@ -63,8 +64,8 @@ pub(crate) fn render(
         // and translate by -layer_bbox.x() and -layer_bbox.y(), but we don't want that, so we
         // inverse it.
         .pre_concat(Transform::from_translate(
-            group.abs_layer_bounding_box().x(),
-            group.abs_layer_bounding_box().y(),
+            abs_layer_bbox.x(),
+            abs_layer_bbox.y(),
         ));
 
     resvg::render_node(

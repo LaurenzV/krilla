@@ -1,7 +1,6 @@
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 
-use fontdb::Database;
 use krilla::color::rgb;
 use krilla::geom::Point;
 use krilla::num::NormalizedF32;
@@ -11,7 +10,7 @@ use krilla::text::{Font, GlyphId, KrillaGlyph};
 use skrifa::{FontRef, MetadataProvider};
 use smallvec::SmallVec;
 use usvg::tiny_skia_path::Transform;
-use usvg::{FontOpticalSizing, FontVariation, PaintOrder};
+use usvg::{FontKey, FontOpticalSizing, FontVariation, PaintOrder, Tree};
 
 use crate::util::{convert_fill, convert_stroke, UsvgTransformExt};
 use crate::{path, ProcessContext};
@@ -79,7 +78,7 @@ pub(crate) fn render(
                 s.draw_glyphs(
                     Point::from_xy(0.0, 0.0),
                     &[KrillaGlyph::new(
-                        GlyphId::new(glyph.id.0 as u32),
+                        GlyphId::new(glyph.id.0),
                         // Don't care about those, since we render only one glyph.
                         0.0,
                         0.0,
@@ -149,42 +148,39 @@ pub(crate) fn render(
 
 /// Manages the krilla fonts used by an SVG.
 pub(crate) struct Fonts<'a> {
-    db: &'a mut Database,
+    tree: &'a Tree,
     fonts: HashMap<FontInstance, Option<Font>>,
-    supported_axes: HashMap<fontdb::ID, SmallVec<[[u8; 4]; 2]>>,
+    supported_axes: HashMap<FontKey, SmallVec<[[u8; 4]; 2]>>,
 }
 
 /// Identifies a font at specific variation coordinates.
-type FontInstance = (fontdb::ID, FontVariations);
+type FontInstance = (FontKey, FontVariations);
 type FontVariations = SmallVec<[FontVariation; 2]>;
 
 impl<'a> Fonts<'a> {
-    pub(crate) fn new(db: &'a mut Database) -> Self {
+    pub(crate) fn new(tree: &'a Tree) -> Self {
         Self {
-            db,
+            tree,
             fonts: HashMap::new(),
             supported_axes: HashMap::new(),
         }
     }
 
-    /// Retrieves the font identified by `id` from the cache or loads it.
-    fn retrieve(&mut self, span: &usvg::layout::Span, id: fontdb::ID) -> Option<Font> {
-        let variations = self.resolve_variations(span, id);
-        match self.fonts.entry((id, variations)) {
+    /// Retrieves the font identified by `key` from the cache or loads it.
+    fn retrieve(&mut self, span: &usvg::layout::Span, key: FontKey) -> Option<Font> {
+        let variations = self.resolve_variations(span, key);
+        match self.fonts.entry((key, variations)) {
             Entry::Occupied(entry) => entry.get().clone(),
             Entry::Vacant(entry) => {
-                let font = if let Some((font_data, index)) =
-                    unsafe { self.db.make_shared_face_data(id) }
-                {
-                    let variations = &entry.key().1;
-                    let coords: SmallVec<[_; 2]> = variations
+                let font = self.tree.font(key).and_then(|data| {
+                    let coords: SmallVec<[_; 2]> = entry
+                        .key()
+                        .1
                         .iter()
                         .map(|var| (krilla::text::Tag::new(&var.tag), var.value))
                         .collect();
-                    Font::new_variable(font_data.into(), index, &coords)
-                } else {
-                    None
-                };
+                    Font::new_variable(data.data.clone().into(), data.index, &coords)
+                });
 
                 entry.insert(font.clone());
                 font
@@ -194,17 +190,15 @@ impl<'a> Fonts<'a> {
 
     /// Resolves which variations are applicable for the given font (filtering out undefined axis
     /// values and taking into account optical sizing).
-    fn resolve_variations(&mut self, span: &usvg::layout::Span, id: fontdb::ID) -> FontVariations {
-        let supported_axes = self.supported_axes.entry(id).or_insert_with(|| {
-            self.db
-                .with_face_data(id, |data, index| {
-                    FontRef::from_index(data, index)
-                        .into_iter()
-                        .flat_map(|font| font.axes().iter())
-                        .map(|axis| axis.tag().to_be_bytes())
-                        .collect()
-                })
-                .unwrap_or_default()
+    fn resolve_variations(&mut self, span: &usvg::layout::Span, key: FontKey) -> FontVariations {
+        let supported_axes = self.supported_axes.entry(key).or_insert_with(|| {
+            self.tree
+                .font(key)
+                .and_then(|data| FontRef::from_index(data.as_bytes(), data.index).ok())
+                .into_iter()
+                .flat_map(|font| font.axes().iter())
+                .map(|axis| axis.tag().to_be_bytes())
+                .collect()
         });
         let is_supported = |tag| supported_axes.contains(tag);
 

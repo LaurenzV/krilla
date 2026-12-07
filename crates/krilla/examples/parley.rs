@@ -55,8 +55,8 @@ fn main() {
     builder.push(color_style, 2..12);
 
     let mut layout = builder.build(&text);
+    layout.set_alignment(Alignment::Start, Default::default());
     layout.break_all_lines(max_advance);
-    layout.align(max_advance, Alignment::Start, Default::default());
 
     // After setting up everything, now starts the actual part where we use krilla to write
     // the text to a PDF.
@@ -98,9 +98,9 @@ fn main() {
                     continue;
                 }
 
-                for glyph in cluster.glyphs() {
-                    let glyph_style = glyph.style_index;
+                let glyph_style = cluster.style_index();
 
+                for glyph in cluster.glyphs() {
                     if let Some(style) = cur_style {
                         if style != glyph_style {
                             // If style doesn't match, flush all glyphs up to now.
@@ -129,7 +129,7 @@ fn main() {
 
                     // Add the current glyph to our buffer of glyphs.
                     glyphs.push(KrillaGlyph::new(
-                        GlyphId::new(glyph.id as u32),
+                        GlyphId::new(glyph.id),
                         glyph.advance / font_size,
                         glyph.x / font_size,
                         glyph.y / font_size,

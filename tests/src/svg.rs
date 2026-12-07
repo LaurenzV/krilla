@@ -8,11 +8,16 @@ use krilla::Document;
 use krilla_macros::{snapshot, visreg};
 use krilla_svg::{SurfaceExt, SvgSettings};
 
-use crate::{FONTDB, SVGS_PATH};
+use crate::{resolvers, SVGS_PATH};
 
 pub(crate) fn sample_svg() -> usvg::Tree {
     let data = std::fs::read(SVGS_PATH.join("resvg_masking_mask_with_opacity_1.svg")).unwrap();
-    usvg::Tree::from_data(&data, &usvg::Options::default()).unwrap()
+    usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap()
 }
 
 #[visreg]
@@ -28,14 +33,7 @@ fn svg_simple(surface: &mut Surface) {
 #[visreg]
 fn svg_outlined_text(surface: &mut Surface) {
     let data = std::fs::read(SVGS_PATH.join("resvg_text_text_simple_case.svg")).unwrap();
-    let tree = usvg::Tree::from_data(
-        &data,
-        &usvg::Options {
-            fontdb: FONTDB.clone(),
-            ..Default::default()
-        },
-    )
-    .unwrap();
+    let tree = usvg::Tree::from_data(&data, &usvg::Options::default(), &resolvers()).unwrap();
     let settings = SvgSettings {
         embed_text: false,
         ..Default::default()
@@ -60,7 +58,12 @@ fn svg_resized(surface: &mut Surface) {
 fn svg_should_be_clipped(surface: &mut Surface) {
     let data =
         std::fs::read(SVGS_PATH.join("custom_paint_servers_pattern_patterns_2.svg")).unwrap();
-    let tree = usvg::Tree::from_data(&data, &usvg::Options::default()).unwrap();
+    let tree = usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap();
 
     surface.push_transform(&Transform::from_translate(143.0, 1.0));
     surface.draw_svg(
@@ -74,7 +77,12 @@ fn svg_should_be_clipped(surface: &mut Surface) {
 #[visreg(width = 304, height = 206)]
 fn issue_199(surface: &mut Surface) {
     let data = std::fs::read(SVGS_PATH.join("issue199.svg")).unwrap();
-    let tree = usvg::Tree::from_data(&data, &usvg::Options::default()).unwrap();
+    let tree = usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap();
 
     surface.push_transform(&Transform::from_translate(2.0, 3.0));
     surface.draw_svg(
@@ -95,7 +103,12 @@ fn typst_issue_5509_common(document: &mut Document, name: &str) {
     const SCALE_FACTOR: f32 = 0.5;
 
     let data = std::fs::read(SVGS_PATH.join(name)).unwrap();
-    let tree = usvg::Tree::from_data(&data, &usvg::Options::default()).unwrap();
+    let tree = usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap();
     let size = tree.size();
 
     let mut page = document.start_page_with(
@@ -148,14 +161,7 @@ fn typst_issue_5509_3(document: &mut Document) {
 #[visreg]
 fn svg_with_filter(surface: &mut Surface) {
     let data = std::fs::read(SVGS_PATH.join("small_text_with_filter.svg")).unwrap();
-    let tree = usvg::Tree::from_data(
-        &data,
-        &usvg::Options {
-            fontdb: FONTDB.clone(),
-            ..usvg::Options::default()
-        },
-    )
-    .unwrap();
+    let tree = usvg::Tree::from_data(&data, &usvg::Options::default(), &resolvers()).unwrap();
 
     surface.draw_svg(
         &tree,
@@ -168,7 +174,12 @@ include!("svg_generated.rs");
 
 fn filters_in_groups(document: &mut Document, scale: f32) {
     let data = std::fs::read(SVGS_PATH.join("filters_in_groups.svg")).unwrap();
-    let tree = usvg::Tree::from_data(&data, &usvg::Options::default()).unwrap();
+    let tree = usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap();
     let size = Size::from_wh(tree.size().width() * scale, tree.size().height() * scale).unwrap();
 
     let mut page =
