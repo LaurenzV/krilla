@@ -2,7 +2,7 @@
 
 use krilla::geom::{Size, Transform};
 use krilla::graphic::Graphic;
-use krilla::page::PageSettings;
+use krilla::page::{Page, PageSettings};
 use krilla::surface::Surface;
 use krilla::Document;
 use krilla_macros::{snapshot, visreg};
@@ -98,6 +98,9 @@ fn issue291() {}
 
 #[visreg(svg)]
 fn issue293() {}
+
+#[visreg(svg)]
+fn issue505() {}
 
 fn typst_issue_5509_common(document: &mut Document, name: &str) {
     const SCALE_FACTOR: f32 = 0.5;
@@ -210,4 +213,61 @@ fn svg_filter_upscaled(document: &mut Document) {
 #[snapshot(document)]
 fn svg_filter_downscaled(document: &mut Document) {
     filters_in_groups(document, 0.1);
+}
+
+fn clip_path_svg(page: &mut Page, defs: &str) {
+    let data = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+            <defs>{defs}</defs>
+            <rect width="200" height="200" clip-path="url(#c)"/>
+        </svg>"#
+    );
+    let tree = usvg::Tree::from_str(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap();
+    let mut surface = page.surface();
+    surface.draw_svg(
+        &tree,
+        Size::from_wh(200.0, 200.0).unwrap(),
+        SvgSettings::default(),
+    );
+}
+
+#[snapshot]
+fn svg_clip_path_single_path(page: &mut Page) {
+    clip_path_svg(
+        page,
+        r#"<clipPath id="c"><rect x="20" y="20" width="100" height="100"/></clipPath>"#,
+    );
+}
+
+#[snapshot]
+fn svg_clip_path_evenodd(page: &mut Page) {
+    clip_path_svg(
+        page,
+        r#"<clipPath id="c"><path clip-rule="evenodd" d="M20 20H180V180H20Z M60 60H140V140H60Z"/></clipPath>"#,
+    );
+}
+
+#[snapshot]
+fn svg_clip_path_multiple_paths(page: &mut Page) {
+    clip_path_svg(
+        page,
+        r#"<clipPath id="c">
+            <rect x="20" y="20" width="100" height="100"/>
+            <rect x="80" y="80" width="100" height="100"/>
+        </clipPath>"#,
+    );
+}
+
+#[snapshot]
+fn svg_clip_path_on_clip_path(page: &mut Page) {
+    clip_path_svg(
+        page,
+        r#"<clipPath id="d"><rect x="60" y="60" width="120" height="120"/></clipPath>
+        <clipPath id="c" clip-path="url(#d)"><rect x="20" y="20" width="100" height="100"/></clipPath>"#,
+    );
 }
