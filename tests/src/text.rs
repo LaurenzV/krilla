@@ -1,4 +1,5 @@
 use krilla::geom::Point;
+use krilla::num::NormalizedF32;
 use krilla::page::{Page, PageSettings};
 use krilla::paint::{Fill, LinearGradient, Paint, SpreadMethod, Stroke};
 use krilla::surface::Surface;
@@ -161,6 +162,21 @@ fn text_zalgo(surface: &mut Surface) {
         false,
         TextDirection::Auto,
     );
+}
+
+#[visreg(width = 99, height = 123)]
+fn text_zalgo_with_opacity(surface: &mut Surface) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    surface.push_opacity(NormalizedF32::new(0.5).unwrap());
+    surface.draw_text(
+        Point::from_xy(3.0, 85.0),
+        font,
+        32.0,
+        "z͈̤̭͖̉͑́a̳ͫ́̇͑̽͒ͯlͨ͗̍̀̍̔̀ģ͔̫̫̄o̗̠͔̦͆̏̓͢",
+        false,
+        TextDirection::Auto,
+    );
+    surface.pop();
 }
 
 #[visreg(width = 205, height = 26)]
