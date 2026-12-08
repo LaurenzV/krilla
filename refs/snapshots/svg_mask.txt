@@ -1,0 +1,205 @@
+%PDF-1.7
+%AAAA
+
+1 0 obj
+<<
+  /Type /Pages
+  /Count 1
+  /Kids [8 0 R]
+>>
+endobj
+
+2 0 obj
+<<
+  /Type /ExtGState
+  /SMask 7 0 R
+>>
+endobj
+
+3 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+>>
+endobj
+
+4 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+>>
+endobj
+
+5 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+  /XObject <<
+    /x0 10 0 R
+  >>
+>>
+endobj
+
+6 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+  /ExtGState <<
+    /g0 2 0 R
+  >>
+  /XObject <<
+    /x0 12 0 R
+  >>
+>>
+endobj
+
+7 0 obj
+<<
+  /Type /Mask
+  /S /Luminosity
+  /G 11 0 R
+>>
+endobj
+
+8 0 obj
+<<
+  /Type /Page
+  /Resources 6 0 R
+  /MediaBox [0 0 200 200]
+  /Parent 1 0 R
+  /Contents 9 0 R
+>>
+endobj
+
+9 0 obj
+<<
+  /Length 77
+>>
+stream
+q
+0 200 m
+200 200 l
+200 0 l
+0 0 l
+h
+W
+n
+q
+1 0 0 -1 0 200 cm
+/g0 gs
+/x0 Do
+Q
+Q
+endstream
+endobj
+
+10 0 obj
+<<
+  /Length 43
+  /Type /XObject
+  /Subtype /Form
+  /Resources 3 0 R
+  /BBox [0 0 200 200]
+  /Group <<
+    /Type /Group
+    /S /Transparency
+    /I true
+    /CS /DeviceRGB
+  >>
+>>
+stream
+q
+0 g
+0 0 m
+200 0 l
+200 200 l
+0 200 l
+h
+f
+Q
+endstream
+endobj
+
+11 0 obj
+<<
+  /Length 121
+  /Type /XObject
+  /Subtype /Form
+  /Resources 4 0 R
+  /BBox [20 20 120 120]
+  /Group <<
+    /Type /Group
+    /S /Transparency
+    /CS /DeviceRGB
+  >>
+>>
+stream
+q
+-20 -20 m
+220.00002 -20 l
+220.00002 220.00002 l
+-20 220.00002 l
+h
+W
+n
+q
+1 g
+20 20 m
+120 20 l
+120 120 l
+20 120 l
+h
+f
+Q
+Q
+endstream
+endobj
+
+12 0 obj
+<<
+  /Length 10
+  /Type /XObject
+  /Subtype /Form
+  /Resources 5 0 R
+  /BBox [0 0 200 200]
+  /Group <<
+    /Type /Group
+    /S /Transparency
+    /CS /DeviceRGB
+  >>
+>>
+stream
+q
+/x0 Do
+Q
+endstream
+endobj
+
+13 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+>>
+endobj
+
+xref
+0 14
+0000000000 65535 f
+0000000016 00000 n
+0000000080 00000 n
+0000000136 00000 n
+0000000198 00000 n
+0000000260 00000 n
+0000000356 00000 n
+0000000487 00000 n
+0000000552 00000 n
+0000000667 00000 n
+0000000797 00000 n
+0000001055 00000 n
+0000001382 00000 n
+0000001595 00000 n
+trailer
+<<
+  /Size 14
+  /Root 13 0 R
+  /ID [(dhylGsMDnTMdDtTAnT052Q==) (dhylGsMDnTMdDtTAnT052Q==)]
+>>
+startxref
+1650
+%%EOF
