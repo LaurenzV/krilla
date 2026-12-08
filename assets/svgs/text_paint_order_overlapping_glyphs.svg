@@ -1,0 +1,5 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans" font-size="64" font-weight="bold">
+    <text x="100" y="122" text-anchor="middle" letter-spacing="-8"
+          fill="gold" stroke="midnightblue" stroke-width="10" stroke-linejoin="round"
+          paint-order="stroke">Text</text>
+</svg>

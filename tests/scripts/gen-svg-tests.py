@@ -103,6 +103,7 @@ MANUAL_TESTS = {
     "issue293.svg",
     "issue505.svg",
     "small_text_with_filter.svg",
+    "text_paint_order_overlapping_glyphs.svg",
 }
 
 def upstream_test_name(path):
