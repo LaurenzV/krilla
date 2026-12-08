@@ -1778,7 +1778,7 @@ checksum = "b2aa850e253778c88a04c3d7323b043aeda9d3e30d5971937c1855769763678e"
 [[package]]
 name = "sitro"
 version = "0.2.2"
-source = "git+https://github.com/LaurenzV/sitro?rev=ac3b91d#ac3b91de4541ab7f0cfe2ae5873aacd3ed77f24b"
+source = "git+https://github.com/LaurenzV/sitro?rev=cc847a6#cc847a6181a786b53bcc9e051a6d95d2086c69d4"
 dependencies = [
  "core-foundation",
  "core-graphics",
