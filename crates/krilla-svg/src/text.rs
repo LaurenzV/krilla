@@ -67,15 +67,14 @@ pub(crate) fn render(
                 .as_ref()
                 .map(|s| convert_stroke(s, surface.stream_builder(), process_context, inverted));
 
-            let draw_op = |s: &mut Surface,
-                           fill: Option<Fill>,
-                           stroke: Option<Stroke>,
-                           font: Font,
-                           embed_text: bool| {
-                s.set_fill(fill);
-                s.set_stroke(stroke);
-
-                s.draw_glyphs(
+            let embed_text = process_context.svg_settings.embed_text;
+            let draw = |surface: &mut Surface,
+                        fill: Option<Fill>,
+                        stroke: Option<Stroke>,
+                        embed_text: bool| {
+                surface.set_fill(fill);
+                surface.set_stroke(stroke);
+                surface.draw_glyphs(
                     Point::from_xy(0.0, 0.0),
                     &[KrillaGlyph::new(
                         GlyphId::new(glyph.id.0),
@@ -87,7 +86,7 @@ pub(crate) fn render(
                         0..glyph.text.len(),
                         None,
                     )],
-                    font,
+                    font.clone(),
                     &glyph.text,
                     span.font_size.get(),
                     !embed_text,
@@ -96,45 +95,24 @@ pub(crate) fn render(
 
             surface.push_transform(&transform.to_krilla());
 
-            if fill.is_none() && stroke.is_none() {
+            match (fill, stroke) {
                 // Emulate invisible glyph by drawing it with an opacity of zero.
-                draw_op(
-                    surface,
-                    Some(Fill {
+                (None, None) => {
+                    let fill = Fill {
                         paint: rgb::Color::new(0, 0, 0).into(),
                         opacity: NormalizedF32::ZERO,
                         rule: Default::default(),
-                    }),
-                    None,
-                    font,
-                    process_context.svg_settings.embed_text,
-                )
-            } else if matches!(span.paint_order, PaintOrder::FillAndStroke)
-                || fill.is_none()
-                || stroke.is_none()
-            {
-                draw_op(
-                    surface,
-                    fill,
-                    stroke,
-                    font.clone(),
-                    process_context.svg_settings.embed_text,
-                );
-            } else {
-                // Paint order stroke and fill, and we have BOTH, a fill and
-                // stroke.
-
-                // We always draw the text outlined in this case, so that
-                // text won't be embedded twice.
-                draw_op(surface, None, stroke, font.clone(), false);
-
-                draw_op(
-                    surface,
-                    fill,
-                    None,
-                    font.clone(),
-                    process_context.svg_settings.embed_text,
-                );
+                    };
+                    draw(surface, Some(fill), None, embed_text);
+                }
+                (Some(fill), Some(stroke))
+                    if matches!(span.paint_order, PaintOrder::StrokeAndFill) =>
+                {
+                    // Always outline the stroke, so that the text isn't embedded twice.
+                    draw(surface, None, Some(stroke), false);
+                    draw(surface, Some(fill), None, embed_text);
+                }
+                (fill, stroke) => draw(surface, fill, stroke, embed_text),
             }
 
             surface.pop();
