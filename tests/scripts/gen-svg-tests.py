@@ -139,13 +139,25 @@ def sync_resvg_tests(resvg_tests_dir):
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     SVG_REF_DIR.mkdir(parents=True, exist_ok=True)
 
+    source_paths = {
+        upstream_test_name(p.relative_to(resvg_tests_dir)): p
+        for p in sorted(resvg_tests_dir.rglob("*.svg"))
+    }
+
+    # Removed before copying, since a stale name may differ from a new one only
+    # in case, which is the same file on case-insensitive file systems.
+    removed_svgs = 0
+    for path in SVG_DIR.glob("resvg_*.svg"):
+        if path.name not in source_paths:
+            path.unlink()
+            (SVG_REF_DIR / path.with_suffix(".png").name).unlink(missing_ok=True)
+            removed_svgs += 1
+
     copied_svgs = 0
     updated_svgs = 0
     copied_refs = 0
 
-    for source_path in sorted(resvg_tests_dir.rglob("*.svg")):
-        relative_path = source_path.relative_to(resvg_tests_dir)
-        svg_name = upstream_test_name(relative_path)
+    for svg_name, source_path in source_paths.items():
         target_path = SVG_DIR / svg_name
 
         if not target_path.exists():
@@ -173,7 +185,7 @@ def sync_resvg_tests(resvg_tests_dir):
         copied_refs += 1
         shutil.copyfile(source_ref_path, target_ref_path)
 
-    return copied_svgs, updated_svgs, copied_refs
+    return copied_svgs, updated_svgs, removed_svgs, copied_refs
 
 
 def sync_resvg_fonts(resvg_fonts_dir):
@@ -251,11 +263,13 @@ def main():
     args = parser.parse_args()
 
     if not args.no_sync:
-        copied_svgs, updated_svgs, copied_refs = sync_resvg_tests(
+        copied_svgs, updated_svgs, removed_svgs, copied_refs = sync_resvg_tests(
             args.resvg_tests_dir
         )
         copied_fonts, updated_fonts = sync_resvg_fonts(args.resvg_fonts_dir)
-        print(f"synced resvg SVGs: {copied_svgs} new, {updated_svgs} updated")
+        print(
+            f"synced resvg SVGs: {copied_svgs} new, {updated_svgs} updated, {removed_svgs} removed"
+        )
         print(f"synced resvg references: {copied_refs} new")
         print(f"synced resvg fonts: {copied_fonts} new, {updated_fonts} updated")
 
