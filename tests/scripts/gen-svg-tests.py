@@ -44,6 +44,7 @@ IGNORE_TESTS = {
     "resvg_painting_marker_with_an_image_child.svg": NO_RELATIVE_PATHS,
     "resvg_painting_mix_blend_mode_color_dodge.svg": "pdfium bug",
     "resvg_painting_stroke_linejoin_miter_clip.svg": NO_SUPPORT,
+    "resvg_paint_servers_radialGradient_fr_0_5.svg": "undefined behavior, PDF viewers disagree",
     "resvg_structure_image_external_gif.svg": NO_RELATIVE_PATHS,
     "resvg_structure_image_external_jpeg.svg": NO_RELATIVE_PATHS,
     "resvg_structure_image_external_png.svg": NO_RELATIVE_PATHS,
