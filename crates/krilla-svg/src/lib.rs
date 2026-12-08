@@ -16,7 +16,7 @@ use krilla::color::rgb;
 use krilla::geom::{Rect, Size, Transform};
 use krilla::paint::FillRule;
 use krilla::surface::Surface;
-use krilla::text::GlyphId;
+use krilla::text::{GlyphId, KrillaGlyph};
 use usvg::{roxmltree, Node, Tree};
 
 /// Re-export of `usvg`.
@@ -93,6 +93,8 @@ impl SurfaceExt for Surface<'_> {
 struct ProcessContext<'a> {
     pub(crate) fonts: Fonts<'a>,
     svg_settings: SvgSettings,
+    scratch_glyphs: Vec<KrillaGlyph>,
+    scratch_text: String,
 }
 
 impl<'a> ProcessContext<'a> {
@@ -100,6 +102,8 @@ impl<'a> ProcessContext<'a> {
         Self {
             fonts: Fonts::new(tree),
             svg_settings,
+            scratch_glyphs: Vec::new(),
+            scratch_text: String::new(),
         }
     }
 }

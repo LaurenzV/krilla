@@ -2,6 +2,8 @@ use std::cell::{RefCell, RefMut};
 use std::ops::Range;
 use std::rc::Rc;
 
+use float_cmp::approx_eq;
+
 use crate::color::rgb;
 use crate::text::type3::ColoredGlyph;
 use crate::text::Glyph;
@@ -364,7 +366,7 @@ where
 
                 // If either of those is different, we need to start a new subrun.
                 if first.font_identifier != temp_glyph.font_identifier
-                    || first.y_offset != temp_glyph.y_offset
+                    || !approx_eq!(f32, first.y_offset, temp_glyph.y_offset, epsilon = 1e-4)
                     || first.y_advance != 0.0
                     || temp_glyph.y_advance != 0.0
                 {

@@ -102,6 +102,9 @@ fn issue293() {}
 #[visreg(svg)]
 fn issue505() {}
 
+#[visreg(svg)]
+fn text_paint_order_overlapping_glyphs() {}
+
 fn typst_issue_5509_common(document: &mut Document, name: &str) {
     const SCALE_FACTOR: f32 = 0.5;
 
@@ -292,5 +295,59 @@ fn svg_mask_on_mask(page: &mut Page) {
         r#"mask="url(#m)""#,
         r#"<mask id="n" mask-type="alpha"><rect x="60" y="60" width="120" height="120"/></mask>
         <mask id="m" mask="url(#n)"><rect x="20" y="20" width="100" height="100" fill="white"/></mask>"#,
+    );
+}
+
+fn text_svg(page: &mut Page, text: &str) {
+    let data = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" font-family="Noto Sans" font-size="20" text-anchor="middle">
+            {text}
+        </svg>"#
+    );
+    let tree = usvg::Tree::from_str(&data, &usvg::Options::default(), &resolvers()).unwrap();
+    let mut surface = page.surface();
+    surface.draw_svg(
+        &tree,
+        Size::from_wh(200.0, 200.0).unwrap(),
+        SvgSettings::default(),
+    );
+}
+
+#[snapshot]
+fn svg_text_run(page: &mut Page) {
+    text_svg(page, r#"<text x="100" y="107">Text</text>"#);
+}
+
+#[snapshot]
+fn svg_text_positioned_characters(page: &mut Page) {
+    text_svg(page, r#"<text x="70 90 110 130" y="107">Text</text>"#);
+}
+
+#[snapshot]
+fn svg_text_rotated_characters(page: &mut Page) {
+    text_svg(
+        page,
+        r#"<text x="100" y="107" rotate="0 20 40 60">Text</text>"#,
+    );
+}
+
+#[snapshot]
+fn svg_text_rotated_word(page: &mut Page) {
+    text_svg(
+        page,
+        r#"<text x="100" y="107" transform="rotate(12 100 100)">Amount</text>"#,
+    );
+}
+
+#[snapshot]
+fn svg_text_invisible(page: &mut Page) {
+    text_svg(page, r#"<text x="100" y="107" fill="none">Text</text>"#);
+}
+
+#[snapshot]
+fn svg_text_variations(page: &mut Page) {
+    text_svg(
+        page,
+        r#"<text x="100" y="107" font-family="Roboto Flex">A<tspan font-optical-sizing="none">B<tspan font-variation-settings="'wght' 700">C</tspan></tspan></text>"#,
     );
 }
