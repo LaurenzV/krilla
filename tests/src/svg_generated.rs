@@ -637,7 +637,8 @@
 #[visreg(svg)] fn resvg_paint_servers_radialGradient_default_attributes() {}
 #[visreg(svg)] fn resvg_paint_servers_radialGradient_focal_point_correction() {}
 #[visreg(svg)] fn resvg_paint_servers_radialGradient_fr_0_2() {}
-#[visreg(svg)] fn resvg_paint_servers_radialGradient_fr_0_5() {}
+// undefined behavior, PDF viewers disagree
+#[visreg(svg, ignore)] fn resvg_paint_servers_radialGradient_fr_0_5() {}
 #[visreg(svg)] fn resvg_paint_servers_radialGradient_fr_0_7() {}
 #[visreg(svg)] fn resvg_paint_servers_radialGradient_fr__1() {}
 #[visreg(svg)] fn resvg_paint_servers_radialGradient_fx_resolving_1() {}
