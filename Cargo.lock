@@ -741,29 +741,31 @@ dependencies = [
 
 [[package]]
 name = "hayro-ccitt"
-version = "0.3.0"
-source = "git+https://github.com/LaurenzV/hayro?rev=a728f7cb6826c1e167973b8fd71867ebb4cf39af#a728f7cb6826c1e167973b8fd71867ebb4cf39af"
+version = "0.6.0"
+source = "git+https://github.com/LaurenzV/hayro?rev=bcb55ec00888fca2041090ab6b7d7c0bba914e06#bcb55ec00888fca2041090ab6b7d7c0bba914e06"
 
 [[package]]
 name = "hayro-jbig2"
-version = "0.3.0"
-source = "git+https://github.com/LaurenzV/hayro?rev=a728f7cb6826c1e167973b8fd71867ebb4cf39af#a728f7cb6826c1e167973b8fd71867ebb4cf39af"
+version = "0.5.0"
+source = "git+https://github.com/LaurenzV/hayro?rev=bcb55ec00888fca2041090ab6b7d7c0bba914e06#bcb55ec00888fca2041090ab6b7d7c0bba914e06"
 dependencies = [
  "hayro-ccitt",
 ]
 
 [[package]]
 name = "hayro-jpeg2000"
-version = "0.4.0"
-source = "git+https://github.com/LaurenzV/hayro?rev=a728f7cb6826c1e167973b8fd71867ebb4cf39af#a728f7cb6826c1e167973b8fd71867ebb4cf39af"
+version = "0.6.0"
+source = "git+https://github.com/LaurenzV/hayro?rev=bcb55ec00888fca2041090ab6b7d7c0bba914e06#bcb55ec00888fca2041090ab6b7d7c0bba914e06"
 
 [[package]]
 name = "hayro-syntax"
-version = "0.7.2"
-source = "git+https://github.com/LaurenzV/hayro?rev=a728f7cb6826c1e167973b8fd71867ebb4cf39af#a728f7cb6826c1e167973b8fd71867ebb4cf39af"
+version = "0.10.0"
+source = "git+https://github.com/LaurenzV/hayro?rev=bcb55ec00888fca2041090ab6b7d7c0bba914e06#bcb55ec00888fca2041090ab6b7d7c0bba914e06"
 dependencies = [
+ "hayro-ccitt",
  "hayro-jbig2",
  "hayro-jpeg2000",
+ "miniz_oxide",
  "rustc-hash",
  "smallvec",
  "zune-jpeg",
@@ -771,8 +773,8 @@ dependencies = [
 
 [[package]]
 name = "hayro-write"
-version = "0.7.0"
-source = "git+https://github.com/LaurenzV/hayro?rev=a728f7cb6826c1e167973b8fd71867ebb4cf39af#a728f7cb6826c1e167973b8fd71867ebb4cf39af"
+version = "0.10.0"
+source = "git+https://github.com/LaurenzV/hayro?rev=bcb55ec00888fca2041090ab6b7d7c0bba914e06#bcb55ec00888fca2041090ab6b7d7c0bba914e06"
 dependencies = [
  "flate2",
  "hayro-syntax",
@@ -1409,7 +1411,7 @@ checksum = "487f2ccd1e17ce8c1bfab3a65c89525af41cfad4c8659021a1e9a2aacd73b89b"
 [[package]]
 name = "pdf-writer"
 version = "0.15.0"
-source = "git+https://github.com/typst/pdf-writer?rev=fdf090125f1e7209fa630c4ca1f5f29910c87c93#fdf090125f1e7209fa630c4ca1f5f29910c87c93"
+source = "git+https://github.com/typst/pdf-writer?rev=1aa52ae50f18a8a3d6b8b0048b7be4af07953cf1#1aa52ae50f18a8a3d6b8b0048b7be4af07953cf1"
 dependencies = [
  "bitflags 2.11.1",
  "itoa",
