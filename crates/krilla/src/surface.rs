@@ -337,6 +337,10 @@ impl<'a> Surface<'a> {
         font_size: f32,
         outlined: bool,
     ) {
+        if !font_size.is_finite() {
+            return;
+        }
+
         let context_color = self.context_color();
         if outlined {
             self.outline_glyphs(glyphs, context_color, start, font, font_size);

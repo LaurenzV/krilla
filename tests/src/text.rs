@@ -543,3 +543,42 @@ fn text_variable_font_cff2(surface: &mut Surface) {
         "I love variable fonts!",
     );
 }
+
+#[test]
+fn text_font_with_zero_units_per_em() {
+    let mut data = NOTO_SANS.as_ref().to_vec();
+    let num_tables = u16::from_be_bytes([data[4], data[5]]) as usize;
+    let head = (0..num_tables)
+        .map(|i| 12 + i * 16)
+        .find(|&record| &data[record..record + 4] == b"head")
+        .map(|record| u32::from_be_bytes(data[record + 8..record + 12].try_into().unwrap()))
+        .unwrap() as usize;
+    data[head + 18..head + 20].copy_from_slice(&0u16.to_be_bytes());
+
+    assert!(Font::new(data.into(), 0).is_none());
+}
+
+#[test]
+fn text_non_finite_font_size() {
+    let mut document = Document::new();
+    let mut page = document.start_page();
+    let mut surface = page.surface();
+
+    for size in [f32::NAN, f32::INFINITY] {
+        let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+        surface.push_opacity(NormalizedF32::new(0.5).unwrap());
+        surface.draw_text(
+            Point::from_xy(0.0, 50.0),
+            font,
+            size,
+            "Text",
+            false,
+            TextDirection::Auto,
+        );
+        surface.pop();
+    }
+
+    surface.finish();
+    page.finish();
+    document.finish().unwrap();
+}

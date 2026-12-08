@@ -1369,7 +1369,8 @@ fn get_glyphs_bbox(glyphs: &[impl Glyph], x: f32, y: f32, size: f32, font: Font)
             size / font.units_per_em(),
             -size / font.units_per_em(),
         ))
-        .or_else(|| Rect::from_xywh(0.0, 0.0, 1.0, 1.0))
+        // Fonts with zero units per em are rejected when loading them and `Surface::draw_glyphs`
+        // skips non-finite font sizes, so the scale is always finite.
         .unwrap();
 
     let (mut bl, mut bt, mut br, mut bb) = (
