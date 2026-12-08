@@ -115,7 +115,7 @@ impl Font {
     /// associated with this font for TrueType collections, otherwise this value should be
     /// set to 0.
     ///
-    /// Returns `None` if the index is invalid or the font couldn't be read.
+    /// Returns `None` if the index is invalid or the font couldn't be read or is invalid.
     pub fn new(data: Data, index: u32) -> Option<Self> {
         Self::new_variable(data, index, &[])
     }
@@ -459,6 +459,10 @@ impl FontInfo {
         let weight = FiniteF32::new(font_ref.attributes().weight.value())?;
         let stretch = FiniteF32::new(font_ref.attributes().stretch.ratio())?;
         let units_per_em = metrics.units_per_em;
+
+        if units_per_em == 0 {
+            return None;
+        }
 
         let global_bbox = metrics
             .bounds

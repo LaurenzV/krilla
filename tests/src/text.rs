@@ -1,4 +1,5 @@
 use krilla::geom::Point;
+use krilla::num::NormalizedF32;
 use krilla::page::{Page, PageSettings};
 use krilla::paint::{Fill, LinearGradient, Paint, SpreadMethod, Stroke};
 use krilla::surface::Surface;
@@ -161,6 +162,21 @@ fn text_zalgo(surface: &mut Surface) {
         false,
         TextDirection::Auto,
     );
+}
+
+#[visreg(width = 99, height = 123)]
+fn text_zalgo_with_opacity(surface: &mut Surface) {
+    let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+    surface.push_opacity(NormalizedF32::new(0.5).unwrap());
+    surface.draw_text(
+        Point::from_xy(3.0, 85.0),
+        font,
+        32.0,
+        "z͈̤̭͖̉͑́a̳ͫ́̇͑̽͒ͯlͨ͗̍̀̍̔̀ģ͔̫̫̄o̗̠͔̦͆̏̓͢",
+        false,
+        TextDirection::Auto,
+    );
+    surface.pop();
 }
 
 #[visreg(width = 205, height = 26)]
@@ -526,4 +542,43 @@ fn text_variable_font_cff2(surface: &mut Surface) {
         CANTARELL_VAR.clone(),
         "I love variable fonts!",
     );
+}
+
+#[test]
+fn text_font_with_zero_units_per_em() {
+    let mut data = NOTO_SANS.as_ref().to_vec();
+    let num_tables = u16::from_be_bytes([data[4], data[5]]) as usize;
+    let head = (0..num_tables)
+        .map(|i| 12 + i * 16)
+        .find(|&record| &data[record..record + 4] == b"head")
+        .map(|record| u32::from_be_bytes(data[record + 8..record + 12].try_into().unwrap()))
+        .unwrap() as usize;
+    data[head + 18..head + 20].copy_from_slice(&0u16.to_be_bytes());
+
+    assert!(Font::new(data.into(), 0).is_none());
+}
+
+#[test]
+fn text_non_finite_font_size() {
+    let mut document = Document::new();
+    let mut page = document.start_page();
+    let mut surface = page.surface();
+
+    for size in [f32::NAN, f32::INFINITY] {
+        let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+        surface.push_opacity(NormalizedF32::new(0.5).unwrap());
+        surface.draw_text(
+            Point::from_xy(0.0, 50.0),
+            font,
+            size,
+            "Text",
+            false,
+            TextDirection::Auto,
+        );
+        surface.pop();
+    }
+
+    surface.finish();
+    page.finish();
+    document.finish().unwrap();
 }
