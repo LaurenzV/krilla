@@ -101,6 +101,7 @@ MANUAL_TESTS = {
     "issue199.svg",
     "issue291.svg",
     "issue293.svg",
+    "issue505.svg",
     "small_text_with_filter.svg",
 }
 
