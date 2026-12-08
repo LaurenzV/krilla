@@ -215,11 +215,11 @@ fn svg_filter_downscaled(document: &mut Document) {
     filters_in_groups(document, 0.1);
 }
 
-fn clip_path_svg(page: &mut Page, defs: &str) {
+fn rect_svg(page: &mut Page, attribute: &str, defs: &str) {
     let data = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
             <defs>{defs}</defs>
-            <rect width="200" height="200" clip-path="url(#c)"/>
+            <rect width="200" height="200" {attribute}/>
         </svg>"#
     );
     let tree = usvg::Tree::from_str(
@@ -238,24 +238,27 @@ fn clip_path_svg(page: &mut Page, defs: &str) {
 
 #[snapshot]
 fn svg_clip_path_single_path(page: &mut Page) {
-    clip_path_svg(
+    rect_svg(
         page,
+        r#"clip-path="url(#c)""#,
         r#"<clipPath id="c"><rect x="20" y="20" width="100" height="100"/></clipPath>"#,
     );
 }
 
 #[snapshot]
 fn svg_clip_path_evenodd(page: &mut Page) {
-    clip_path_svg(
+    rect_svg(
         page,
+        r#"clip-path="url(#c)""#,
         r#"<clipPath id="c"><path clip-rule="evenodd" d="M20 20H180V180H20Z M60 60H140V140H60Z"/></clipPath>"#,
     );
 }
 
 #[snapshot]
 fn svg_clip_path_multiple_paths(page: &mut Page) {
-    clip_path_svg(
+    rect_svg(
         page,
+        r#"clip-path="url(#c)""#,
         r#"<clipPath id="c">
             <rect x="20" y="20" width="100" height="100"/>
             <rect x="80" y="80" width="100" height="100"/>
@@ -265,9 +268,29 @@ fn svg_clip_path_multiple_paths(page: &mut Page) {
 
 #[snapshot]
 fn svg_clip_path_on_clip_path(page: &mut Page) {
-    clip_path_svg(
+    rect_svg(
         page,
+        r#"clip-path="url(#c)""#,
         r#"<clipPath id="d"><rect x="60" y="60" width="120" height="120"/></clipPath>
         <clipPath id="c" clip-path="url(#d)"><rect x="20" y="20" width="100" height="100"/></clipPath>"#,
+    );
+}
+
+#[snapshot]
+fn svg_mask(page: &mut Page) {
+    rect_svg(
+        page,
+        r#"mask="url(#m)""#,
+        r#"<mask id="m"><rect x="20" y="20" width="100" height="100" fill="white"/></mask>"#,
+    );
+}
+
+#[snapshot]
+fn svg_mask_on_mask(page: &mut Page) {
+    rect_svg(
+        page,
+        r#"mask="url(#m)""#,
+        r#"<mask id="n" mask-type="alpha"><rect x="60" y="60" width="120" height="120"/></mask>
+        <mask id="m" mask="url(#n)"><rect x="20" y="20" width="100" height="100" fill="white"/></mask>"#,
     );
 }
