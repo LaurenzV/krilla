@@ -20,6 +20,7 @@ INVESTIGATE = "need to investigate"
 NO_REFLECT = "spreadMethod reflect not supported"
 NO_REPEAT = "spreadMethod repeat not supported"
 NO_SUPPORT = "not supported in PDF"
+NO_LINEAR_RGB = "linearRGB color interpolation not implemented"
 NO_FONT = "font is not part of test suite yet"
 
 IGNORE_TESTS = {
@@ -45,6 +46,10 @@ IGNORE_TESTS = {
     "resvg_painting_mix_blend_mode_color_dodge.svg": "pdfium bug",
     "resvg_painting_stroke_linejoin_miter_clip.svg": NO_SUPPORT,
     "resvg_paint_servers_radialGradient_fr_0_5.svg": "undefined behavior, PDF viewers disagree",
+    "resvg_painting_mix_blend_mode_plus_lighter.svg": NO_SUPPORT,
+    "resvg_paint_servers_linearGradient_color_interpolation_linearRGB.svg": NO_LINEAR_RGB,
+    "resvg_paint_servers_linearGradient_color_interpolation_linearRGB_on_parent.svg": NO_LINEAR_RGB,
+    "resvg_paint_servers_linearGradient_color_interpolation_linearRGB_with_stop_opacity.svg": NO_LINEAR_RGB,
     "resvg_structure_image_external_gif.svg": NO_RELATIVE_PATHS,
     "resvg_structure_image_external_jpeg.svg": NO_RELATIVE_PATHS,
     "resvg_structure_image_external_png.svg": NO_RELATIVE_PATHS,
