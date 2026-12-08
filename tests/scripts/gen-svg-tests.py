@@ -20,6 +20,7 @@ INVESTIGATE = "need to investigate"
 NO_REFLECT = "spreadMethod reflect not supported"
 NO_REPEAT = "spreadMethod repeat not supported"
 NO_SUPPORT = "not supported in PDF"
+NO_LINEAR_RGB = "linearRGB color interpolation not implemented"
 NO_FONT = "font is not part of test suite yet"
 
 IGNORE_TESTS = {
@@ -45,6 +46,10 @@ IGNORE_TESTS = {
     "resvg_painting_mix_blend_mode_color_dodge.svg": "pdfium bug",
     "resvg_painting_stroke_linejoin_miter_clip.svg": NO_SUPPORT,
     "resvg_paint_servers_radialGradient_fr_0_5.svg": "undefined behavior, PDF viewers disagree",
+    "resvg_painting_mix_blend_mode_plus_lighter.svg": NO_SUPPORT,
+    "resvg_paint_servers_linearGradient_color_interpolation_linearRGB.svg": NO_LINEAR_RGB,
+    "resvg_paint_servers_linearGradient_color_interpolation_linearRGB_on_parent.svg": NO_LINEAR_RGB,
+    "resvg_paint_servers_linearGradient_color_interpolation_linearRGB_with_stop_opacity.svg": NO_LINEAR_RGB,
     "resvg_structure_image_external_gif.svg": NO_RELATIVE_PATHS,
     "resvg_structure_image_external_jpeg.svg": NO_RELATIVE_PATHS,
     "resvg_structure_image_external_png.svg": NO_RELATIVE_PATHS,
@@ -134,13 +139,25 @@ def sync_resvg_tests(resvg_tests_dir):
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     SVG_REF_DIR.mkdir(parents=True, exist_ok=True)
 
+    source_paths = {
+        upstream_test_name(p.relative_to(resvg_tests_dir)): p
+        for p in sorted(resvg_tests_dir.rglob("*.svg"))
+    }
+
+    # Removed before copying, since a stale name may differ from a new one only
+    # in case, which is the same file on case-insensitive file systems.
+    removed_svgs = 0
+    for path in SVG_DIR.glob("resvg_*.svg"):
+        if path.name not in source_paths:
+            path.unlink()
+            (SVG_REF_DIR / path.with_suffix(".png").name).unlink(missing_ok=True)
+            removed_svgs += 1
+
     copied_svgs = 0
     updated_svgs = 0
     copied_refs = 0
 
-    for source_path in sorted(resvg_tests_dir.rglob("*.svg")):
-        relative_path = source_path.relative_to(resvg_tests_dir)
-        svg_name = upstream_test_name(relative_path)
+    for svg_name, source_path in source_paths.items():
         target_path = SVG_DIR / svg_name
 
         if not target_path.exists():
@@ -168,7 +185,7 @@ def sync_resvg_tests(resvg_tests_dir):
         copied_refs += 1
         shutil.copyfile(source_ref_path, target_ref_path)
 
-    return copied_svgs, updated_svgs, copied_refs
+    return copied_svgs, updated_svgs, removed_svgs, copied_refs
 
 
 def sync_resvg_fonts(resvg_fonts_dir):
@@ -246,11 +263,13 @@ def main():
     args = parser.parse_args()
 
     if not args.no_sync:
-        copied_svgs, updated_svgs, copied_refs = sync_resvg_tests(
+        copied_svgs, updated_svgs, removed_svgs, copied_refs = sync_resvg_tests(
             args.resvg_tests_dir
         )
         copied_fonts, updated_fonts = sync_resvg_fonts(args.resvg_fonts_dir)
-        print(f"synced resvg SVGs: {copied_svgs} new, {updated_svgs} updated")
+        print(
+            f"synced resvg SVGs: {copied_svgs} new, {updated_svgs} updated, {removed_svgs} removed"
+        )
         print(f"synced resvg references: {copied_refs} new")
         print(f"synced resvg fonts: {copied_fonts} new, {updated_fonts} updated")
 
