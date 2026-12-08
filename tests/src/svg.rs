@@ -294,3 +294,28 @@ fn svg_mask_on_mask(page: &mut Page) {
         <mask id="m" mask="url(#n)"><rect x="20" y="20" width="100" height="100" fill="white"/></mask>"#,
     );
 }
+
+#[snapshot]
+fn svg_radial_gradient_focal_radius(page: &mut Page) {
+    rect_svg(
+        page,
+        r#"fill="url(#g)""#,
+        r#"<radialGradient id="g" fr="0.4">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="blue"/>
+        </radialGradient>"#,
+    );
+}
+
+#[snapshot]
+fn svg_radial_gradient_focal_radius_href(page: &mut Page) {
+    rect_svg(
+        page,
+        r#"fill="url(#g)""#,
+        r##"<radialGradient id="b" fr="0.4">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="blue"/>
+        </radialGradient>
+        <radialGradient id="g" href="#b"/>"##,
+    );
+}
