@@ -239,7 +239,6 @@ impl Type3Font {
         flags.set(FontFlags::FIXED_PITCH, self.font.is_monospaced());
         flags.set(FontFlags::ITALIC, self.font.italic_angle() != 0.0);
         flags.insert(FontFlags::SYMBOLIC);
-        flags.insert(FontFlags::SMALL_CAP);
 
         let italic_angle = self.font.italic_angle();
         let ascender = font_bbox.bottom();
