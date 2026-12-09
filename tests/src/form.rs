@@ -162,7 +162,7 @@ fn forms_text_field(d: &mut Document) {
     text_field.set_alt_name(Some("A text field".to_string()));
     text_field.set_mapping_name(Some("txt1".to_string()));
     text_field.set_value(Some("Hi.".to_string()));
-    text_field.set_mutliline(true);
+    text_field.set_multiline(true);
     text_field.set_max_length(Some(10));
     text_field.set_spellcheck(false);
     text_field.set_text_alignment(krilla::form::variable_text::TextAlignment::Right);
