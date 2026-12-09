@@ -22,7 +22,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /IZPIXC+NewCMMath-Regular-Identity-H
+  /BaseFont /VJGIYK+NewCMMath-Regular-Identity-H
   /Encoding /Identity-H
   /DescendantFonts [4 0 R]
   /ToUnicode 8 0 R
@@ -33,7 +33,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType0
-  /BaseFont /IZPIXC+NewCMMath-Regular
+  /BaseFont /VJGIYK+NewCMMath-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -48,7 +48,7 @@ endobj
 5 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /IZPIXC+NewCMMath-Regular
+  /FontName /VJGIYK+NewCMMath-Regular
   /Flags 4
   /FontBBox [28 -83 722 694]
   /ItalicAngle 0
@@ -206,7 +206,7 @@ trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(AWwDAFpHctipyIAQVzXUEQ==) (AWwDAFpHctipyIAQVzXUEQ==)]
+  /ID [(CU8NoaIZg9GWoX6jMri2vA==) (CU8NoaIZg9GWoX6jMri2vA==)]
 >>
 startxref
 4016

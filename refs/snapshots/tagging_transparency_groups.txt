@@ -172,7 +172,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /PXIDAM+NotoSans-Regular
+  /BaseFont /ZLRJOY+NotoSans-Regular
   /Encoding /Identity-H
   /DescendantFonts [19 0 R]
   /ToUnicode 23 0 R
@@ -183,7 +183,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /PXIDAM+NotoSans-Regular
+  /BaseFont /ZLRJOY+NotoSans-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -199,7 +199,7 @@ endobj
 20 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /PXIDAM+NotoSans-Regular
+  /FontName /ZLRJOY+NotoSans-Regular
   /Flags 4
   /FontBBox [1 -240 854 760]
   /ItalicAngle 0
@@ -569,7 +569,7 @@ trailer
 <<
   /Size 31
   /Root 30 0 R
-  /ID [(br7uoA9AYZkmgGTZimAfCA==) (br7uoA9AYZkmgGTZimAfCA==)]
+  /ID [(ZxbZS0oxDJwwiQpSi/WrFQ==) (ZxbZS0oxDJwwiQpSi/WrFQ==)]
 >>
 startxref
 9422

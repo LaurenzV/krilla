@@ -424,10 +424,13 @@ pub(crate) fn subset_tag<T: Hash>(data: &T) -> String {
 pub(crate) fn base_font_name<T: Hash>(font: &Font, data: &T) -> String {
     const REST_LEN: usize = SUBSET_TAG_LEN + 1 + 1 + IDENTITY_H.len();
 
+    // TODO: Name non-default instances of variable fonts after the instance (Adobe Technical
+    // Note #5902). The name ID 6 in the embedded font program must be updated as well, since
+    // the base font name should match it.
     let postscript_name = font.postscript_name().unwrap_or("unknown");
     let max_len = 127 - REST_LEN;
     let trimmed = &postscript_name[..postscript_name.len().min(max_len)];
-    let subset_tag = subset_tag(&data);
+    let subset_tag = subset_tag(&(font.font_info(), data));
 
     format!("{subset_tag}+{trimmed}")
 }

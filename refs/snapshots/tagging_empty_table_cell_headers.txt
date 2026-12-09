@@ -108,7 +108,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /SXMNUD+NotoSans-Regular
+  /BaseFont /WZSPXD+NotoSans-Regular
   /Encoding /Identity-H
   /DescendantFonts [12 0 R]
   /ToUnicode 16 0 R
@@ -119,7 +119,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /SXMNUD+NotoSans-Regular
+  /BaseFont /WZSPXD+NotoSans-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -135,7 +135,7 @@ endobj
 13 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /SXMNUD+NotoSans-Regular
+  /FontName /WZSPXD+NotoSans-Regular
   /Flags 4
   /FontBBox [46 -10 537 760]
   /ItalicAngle 0
@@ -331,7 +331,7 @@ trailer
 <<
   /Size 20
   /Root 19 0 R
-  /ID [(tFPp9TErKnFhpg+qYZFuzQ==) (tFPp9TErKnFhpg+qYZFuzQ==)]
+  /ID [(/iUmCmU/NjQvYpFnqdqAsw==) (/iUmCmU/NjQvYpFnqdqAsw==)]
 >>
 startxref
 5667

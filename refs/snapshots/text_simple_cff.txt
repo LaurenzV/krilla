@@ -22,7 +22,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /WJGNEW+LMRoman10-Regular-Identity-H
+  /BaseFont /ZCQLHF+LMRoman10-Regular-Identity-H
   /Encoding /Identity-H
   /DescendantFonts [4 0 R]
   /ToUnicode 8 0 R
@@ -33,7 +33,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType0
-  /BaseFont /WJGNEW+LMRoman10-Regular
+  /BaseFont /ZCQLHF+LMRoman10-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -48,7 +48,7 @@ endobj
 5 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /WJGNEW+LMRoman10-Regular
+  /FontName /ZCQLHF+LMRoman10-Regular
   /Flags 4
   /FontBBox [12 -11 717 716]
   /ItalicAngle 0
@@ -223,7 +223,7 @@ trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(Cpjm/pI28RyZ8aMvRsGQig==) (Cpjm/pI28RyZ8aMvRsGQig==)]
+  /ID [(EkF7reMvJaGqu1JRKQPLlw==) (EkF7reMvJaGqu1JRKQPLlw==)]
 >>
 startxref
 5057
