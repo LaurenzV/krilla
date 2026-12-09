@@ -50,7 +50,7 @@ endobj
 <<
   /Type /FontDescriptor
   /FontName /HQGATO+NotoSansDevanagari-Regular
-  /Flags 131076
+  /Flags 4
   /FontBBox [-456 -268 779 896]
   /ItalicAngle 0
   /Ascent 896
@@ -458,18 +458,18 @@ xref
 0000000172 00000 n
 0000000343 00000 n
 0000000833 00000 n
-0000001087 00000 n
-0000001203 00000 n
-0000001321 00000 n
-0000002356 00000 n
-0000008568 00000 n
-0000011415 00000 n
+0000001082 00000 n
+0000001198 00000 n
+0000001316 00000 n
+0000002351 00000 n
+0000008563 00000 n
+0000011410 00000 n
 trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(47iajS6nmi5OIZYDypyo/Q==) (47iajS6nmi5OIZYDypyo/Q==)]
+  /ID [(STzx2PhhALB9CIsq312+Wg==) (STzx2PhhALB9CIsq312+Wg==)]
 >>
 startxref
-11470
+11465
 %%EOF

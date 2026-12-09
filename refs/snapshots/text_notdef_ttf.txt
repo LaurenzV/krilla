@@ -50,7 +50,7 @@ endobj
 <<
   /Type /FontDescriptor
   /FontName /ILHMQN+NotoSans-Regular
-  /Flags 131076
+  /Flags 4
   /FontBBox [46 -10 505 714]
   /ItalicAngle 0
   /Ascent 1069
@@ -214,18 +214,18 @@ xref
 0000000172 00000 n
 0000000333 00000 n
 0000000601 00000 n
-0000000843 00000 n
-0000000959 00000 n
-0000001071 00000 n
-0000001769 00000 n
-0000003603 00000 n
-0000004022 00000 n
+0000000838 00000 n
+0000000954 00000 n
+0000001066 00000 n
+0000001764 00000 n
+0000003598 00000 n
+0000004017 00000 n
 trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(8tNxMUJIh/iGBBhDraal9w==) (8tNxMUJIh/iGBBhDraal9w==)]
+  /ID [(qwnjNiFrG6wRMvmIjqS3kw==) (qwnjNiFrG6wRMvmIjqS3kw==)]
 >>
 startxref
-4077
+4072
 %%EOF

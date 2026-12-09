@@ -49,7 +49,7 @@ endobj
 <<
   /Type /FontDescriptor
   /FontName /MIOMYS+LibertinusSerif-Regular
-  /Flags 131078
+  /Flags 6
   /FontBBox [0 -2 500 698]
   /ItalicAngle 0
   /Ascent 894
@@ -187,18 +187,18 @@ xref
 0000000172 00000 n
 0000000351 00000 n
 0000000601 00000 n
-0000000847 00000 n
-0000000963 00000 n
-0000001075 00000 n
-0000001773 00000 n
-0000002855 00000 n
-0000003079 00000 n
+0000000842 00000 n
+0000000958 00000 n
+0000001070 00000 n
+0000001768 00000 n
+0000002850 00000 n
+0000003074 00000 n
 trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(CQTqgSkSbg+r24Ys6CUjmQ==) (CQTqgSkSbg+r24Ys6CUjmQ==)]
+  /ID [(lNhr0w58krF8bz772co6Ag==) (lNhr0w58krF8bz772co6Ag==)]
 >>
 startxref
-3134
+3129
 %%EOF
