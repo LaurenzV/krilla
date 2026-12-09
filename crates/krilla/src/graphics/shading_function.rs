@@ -67,13 +67,27 @@ impl Eq for PostScriptGradient {}
 
 impl Hash for PostScriptGradient {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        self.min.to_bits().hash(state);
-        self.max.to_bits().hash(state);
-        self.stops.hash(state);
-        self.domain.hash(state);
-        self.spread_method.hash(state);
-        self.gradient_type.hash(state);
-        self.anti_alias.hash(state);
+        let Self {
+            min,
+            max,
+            cx,
+            cy,
+            stops,
+            domain,
+            spread_method,
+            gradient_type,
+            anti_alias,
+        } = self;
+
+        min.to_bits().hash(state);
+        max.to_bits().hash(state);
+        cx.to_bits().hash(state);
+        cy.to_bits().hash(state);
+        stops.hash(state);
+        domain.hash(state);
+        spread_method.hash(state);
+        gradient_type.hash(state);
+        anti_alias.hash(state);
     }
 }
 
