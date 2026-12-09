@@ -119,7 +119,13 @@ impl<'a> Surface<'a> {
     /// if there is no active stroke, then krilla will choose to fill
     /// with black by default).
     pub fn set_fill(&mut self, fill: Option<Fill>) {
-        self.fill = fill;
+        self.fill = fill.map(|mut fill| {
+            if let Some(stop) = fill.paint.single_stop().cloned() {
+                fill.paint = stop.color.into();
+                fill.opacity = fill.opacity * stop.opacity;
+            }
+            fill
+        });
     }
 
     /// Get the currently active fill.
@@ -131,7 +137,13 @@ impl<'a> Surface<'a> {
     ///
     /// You can set it to `None` if you want to disable stroking.
     pub fn set_stroke(&mut self, stroke: Option<Stroke>) {
-        self.stroke = stroke;
+        self.stroke = stroke.map(|mut stroke| {
+            if let Some(stop) = stroke.paint.single_stop().cloned() {
+                stroke.paint = stop.color.into();
+                stroke.opacity = stroke.opacity * stop.opacity;
+            }
+            stroke
+        });
     }
 
     /// Get the currently active stroke.

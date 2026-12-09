@@ -97,26 +97,6 @@ pub(crate) enum GradientProperties {
     PostScriptGradient(PostScriptGradient),
 }
 
-impl GradientProperties {
-    // Check if the gradient could be encoded as a solid fill instead.
-    pub(crate) fn single_stop_color(&self) -> Option<(&Color, NormalizedF32)> {
-        match self {
-            GradientProperties::RadialAxialGradient(rag) => {
-                if rag.stops.len() == 1 {
-                    return Some((&rag.stops[0].color, rag.stops[0].opacity));
-                }
-            }
-            GradientProperties::PostScriptGradient(psg) => {
-                if psg.stops.len() == 1 {
-                    return Some((&psg.stops[0].color, psg.stops[0].opacity));
-                }
-            }
-        }
-
-        None
-    }
-}
-
 pub(crate) trait GradientPropertiesExt {
     fn gradient_properties(self, bbox: Rect) -> (GradientProperties, Transform);
 }

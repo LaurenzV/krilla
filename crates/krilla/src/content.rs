@@ -1113,52 +1113,39 @@ impl ContentBuilder {
              chunk_container: &mut ChunkContainer,
              transform: Transform,
              content_builder: &mut ContentBuilder| {
-                if let Some((color, opacity)) = gradient_props.single_stop_color() {
-                    // Write gradients with one stop as a solid color fill.
-                    content_builder.set_fill_opacity(opacity);
-                    let cs = content_builder.get_color_space(sc, color);
-                    let color_space_resource = ContentColorSpace::from_color_space(
-                        sc,
-                        chunk_container,
-                        &mut content_builder.rd_builder,
-                        cs,
-                    );
-                    set_solid_fn(&mut content_builder.content, color_space_resource, color);
-                } else {
-                    let shading_mask = Mask::new_from_shading(
-                        gradient_props.clone(),
-                        transform,
-                        bounds,
-                        sc,
-                        chunk_container,
+                let shading_mask = Mask::new_from_shading(
+                    gradient_props.clone(),
+                    transform,
+                    bounds,
+                    sc,
+                    chunk_container,
+                );
+
+                let shading_pattern = ShadingPattern::new(
+                    gradient_props,
+                    content_builder
+                        .cur_transform_with_root_transform()
+                        .pre_concat(transform),
+                );
+                let color_space = content_builder
+                    .rd_builder
+                    .register_resource::<resource::Pattern>(
+                        sc.register_resourceable(chunk_container, shading_pattern),
                     );
 
-                    let shading_pattern = ShadingPattern::new(
-                        gradient_props,
-                        content_builder
-                            .cur_transform_with_root_transform()
-                            .pre_concat(transform),
-                    );
-                    let color_space = content_builder
+                if let Some(shading_mask) = shading_mask {
+                    let state = ExtGState::new().mask(shading_mask, sc, chunk_container);
+                    content_builder.uses_mask = true;
+
+                    let ext = content_builder
                         .rd_builder
-                        .register_resource::<resource::Pattern>(
-                            sc.register_resourceable(chunk_container, shading_pattern),
+                        .register_resource::<resource::ExtGState>(
+                            sc.register_resourceable(chunk_container, state),
                         );
-
-                    if let Some(shading_mask) = shading_mask {
-                        let state = ExtGState::new().mask(shading_mask, sc, chunk_container);
-                        content_builder.uses_mask = true;
-
-                        let ext = content_builder
-                            .rd_builder
-                            .register_resource::<resource::ExtGState>(
-                                sc.register_resourceable(chunk_container, state),
-                            );
-                        content_builder.content.set_parameters(ext.to_pdf_name());
-                    }
-
-                    set_pattern_fn(&mut content_builder.content, color_space);
+                    content_builder.content.set_parameters(ext.to_pdf_name());
                 }
+
+                set_pattern_fn(&mut content_builder.content, color_space);
             };
 
         match &paint.0 {

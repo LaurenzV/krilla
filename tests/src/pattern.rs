@@ -3,7 +3,9 @@ mod shading {
     use krilla::geom::Transform;
     use krilla::num::NormalizedF32;
     use krilla::page::Page;
-    use krilla::paint::{Fill, LinearGradient, RadialGradient, SpreadMethod, Stop, SweepGradient};
+    use krilla::paint::{
+        Fill, LinearGradient, RadialGradient, SpreadMethod, Stop, Stroke, SweepGradient,
+    };
     use krilla::surface::Surface;
     use krilla_macros::{snapshot, visreg};
 
@@ -163,6 +165,41 @@ mod shading {
         surface.draw_path(&path);
 
         surface.pop();
+    }
+
+    #[visreg(width = 200, height = 100)]
+    fn pattern_single_stop_gradient_with_opacity(surface: &mut Surface) {
+        let paint = || {
+            LinearGradient {
+                x1: 0.0,
+                y1: 0.0,
+                x2: 200.0,
+                y2: 0.0,
+                transform: Default::default(),
+                spread_method: SpreadMethod::Pad,
+                stops: vec![Stop {
+                    offset: NormalizedF32::ZERO,
+                    color: rgb::Color::new(255, 0, 0).into(),
+                    opacity: NormalizedF32::new(0.5).unwrap(),
+                }],
+                anti_alias: false,
+            }
+            .into()
+        };
+
+        surface.set_fill(Some(Fill {
+            paint: paint(),
+            ..Default::default()
+        }));
+        surface.draw_path(&rect_to_path(10.0, 10.0, 90.0, 90.0));
+
+        surface.set_fill(None);
+        surface.set_stroke(Some(Stroke {
+            paint: paint(),
+            width: 10.0,
+            ..Default::default()
+        }));
+        surface.draw_path(&rect_to_path(115.0, 15.0, 185.0, 85.0));
     }
 
     #[visreg(all, width = 160, height = 160)]
