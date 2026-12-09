@@ -194,6 +194,20 @@ impl Paint {
         }
     }
 
+    pub(crate) fn single_stop(&self) -> Option<&Stop> {
+        let stops = match &self.0 {
+            InnerPaint::LinearGradient(lg) => &lg.stops,
+            InnerPaint::RadialGradient(rg) => &rg.stops,
+            InnerPaint::SweepGradient(sg) => &sg.stops,
+            InnerPaint::Color(_) | InnerPaint::Pattern(_) => return None,
+        };
+
+        match stops.as_slice() {
+            [stop] => Some(stop),
+            _ => None,
+        }
+    }
+
     pub(crate) fn is_empty_gradient(&self) -> bool {
         match &self.0 {
             InnerPaint::LinearGradient(lg) => lg.stops.is_empty(),
