@@ -83,7 +83,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /WWHZUU+LibertinusSerif-Regular-Identity-H
+  /BaseFont /VELYBU+LibertinusSerif-Regular-Identity-H
   /Encoding /Identity-H
   /DescendantFonts [10 0 R]
   /ToUnicode 15 0 R
@@ -94,7 +94,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType0
-  /BaseFont /WWHZUU+LibertinusSerif-Regular
+  /BaseFont /VELYBU+LibertinusSerif-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -109,7 +109,7 @@ endobj
 11 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /WWHZUU+LibertinusSerif-Regular
+  /FontName /VELYBU+LibertinusSerif-Regular
   /Flags 6
   /FontBBox [0 -10 711 698]
   /ItalicAngle 0
@@ -291,7 +291,7 @@ trailer
 <<
   /Size 20
   /Root 19 0 R
-  /ID [(2m+5bC62gYgWQds9GJH40A==) (2m+5bC62gYgWQds9GJH40A==)]
+  /ID [(CUQ+uHwCA9pRYF9ex68KVA==) (CUQ+uHwCA9pRYF9ex68KVA==)]
 >>
 startxref
 4389

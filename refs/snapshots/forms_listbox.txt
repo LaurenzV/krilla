@@ -84,7 +84,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /OBOYIT+LibertinusSerif-Regular-Identity-H
+  /BaseFont /IUORLB+LibertinusSerif-Regular-Identity-H
   /Encoding /Identity-H
   /DescendantFonts [10 0 R]
   /ToUnicode 15 0 R
@@ -95,7 +95,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType0
-  /BaseFont /OBOYIT+LibertinusSerif-Regular
+  /BaseFont /IUORLB+LibertinusSerif-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -110,7 +110,7 @@ endobj
 11 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /OBOYIT+LibertinusSerif-Regular
+  /FontName /IUORLB+LibertinusSerif-Regular
   /Flags 6
   /FontBBox [0 -234 521 698]
   /ItalicAngle 0
@@ -343,7 +343,7 @@ trailer
 <<
   /Size 20
   /Root 19 0 R
-  /ID [(6VRo1ZQaLTSrC+1hzEDeSQ==) (6VRo1ZQaLTSrC+1hzEDeSQ==)]
+  /ID [(dyYl8gtcTQkju9I5NV5Kbg==) (dyYl8gtcTQkju9I5NV5Kbg==)]
 >>
 startxref
 6523

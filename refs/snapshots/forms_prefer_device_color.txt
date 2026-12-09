@@ -89,7 +89,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /YMGQZW+LibertinusSerif-Regular-Identity-H
+  /BaseFont /AHHYVY+LibertinusSerif-Regular-Identity-H
   /Encoding /Identity-H
   /DescendantFonts [11 0 R]
   /ToUnicode 16 0 R
@@ -100,7 +100,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType0
-  /BaseFont /YMGQZW+LibertinusSerif-Regular
+  /BaseFont /AHHYVY+LibertinusSerif-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -115,7 +115,7 @@ endobj
 12 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /YMGQZW+LibertinusSerif-Regular
+  /FontName /AHHYVY+LibertinusSerif-Regular
   /Flags 6
   /FontBBox [0 -13 711 698]
   /ItalicAngle 0
@@ -377,7 +377,7 @@ trailer
 <<
   /Size 22
   /Root 21 0 R
-  /ID [(JTLvTnH9X7Q9PvHk4NXRkg==) (JTLvTnH9X7Q9PvHk4NXRkg==)]
+  /ID [(PRhuG0po0Og8T7LBjEjx+g==) (PRhuG0po0Og8T7LBjEjx+g==)]
 >>
 startxref
 8245

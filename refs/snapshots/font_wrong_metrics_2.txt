@@ -22,7 +22,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /ONSRUA+DejaVuSansMono
+  /BaseFont /RDVAYC+DejaVuSansMono
   /Encoding /Identity-H
   /DescendantFonts [4 0 R]
   /ToUnicode 8 0 R
@@ -33,7 +33,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /ONSRUA+DejaVuSansMono
+  /BaseFont /RDVAYC+DejaVuSansMono
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -49,7 +49,7 @@ endobj
 5 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /ONSRUA+DejaVuSansMono
+  /FontName /RDVAYC+DejaVuSansMono
   /Flags 5
   /FontBBox [50.78125 -176.75781 550.78125 729.0039]
   /ItalicAngle 0
@@ -287,7 +287,7 @@ trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(1R8x1EmoAACacSi9Q8YJhA==) (1R8x1EmoAACacSi9Q8YJhA==)]
+  /ID [(Y5+havKYvtn0yt0/RyiW4A==) (Y5+havKYvtn0yt0/RyiW4A==)]
 >>
 startxref
 9969

@@ -529,8 +529,7 @@ fn text_variable_font(surface: &mut Surface) {
 }
 
 #[snapshot]
-fn text_variable_font_names(page: &mut Page) {
-    // The subsets are named NotoSans-Regular, NotoSans-Thin and NotoSans_650wght_80wdth.
+fn text_variable_font_subset_tags(page: &mut Page) {
     let coords = vec![
         vec![],
         vec![(Tag::new(b"wght"), 100.0)],

@@ -92,7 +92,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /YZNZOV+NotoSans-Regular
+  /BaseFont /RXBCDU+NotoSans-Regular
   /Encoding /Identity-H
   /DescendantFonts [10 0 R]
   /ToUnicode 14 0 R
@@ -103,7 +103,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /YZNZOV+NotoSans-Regular
+  /BaseFont /RXBCDU+NotoSans-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -119,7 +119,7 @@ endobj
 11 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /YZNZOV+NotoSans-Regular
+  /FontName /RXBCDU+NotoSans-Regular
   /Flags 4
   /FontBBox [46 -240 560 760]
   /ItalicAngle 0
@@ -302,7 +302,7 @@ trailer
 <<
   /Size 18
   /Root 17 0 R
-  /ID [(2G4Mz9PlvGa1yDymcHUrAA==) (2G4Mz9PlvGa1yDymcHUrAA==)]
+  /ID [(BOZGCF5oOLVZxFu9bdiuXQ==) (BOZGCF5oOLVZxFu9bdiuXQ==)]
 >>
 startxref
 5576

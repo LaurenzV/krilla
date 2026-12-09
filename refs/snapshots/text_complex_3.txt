@@ -22,7 +22,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /BZVPLP+NotoSansDevanagari-Regular
+  /BaseFont /XKQQZJ+NotoSansDevanagari-Regular
   /Encoding /Identity-H
   /DescendantFonts [4 0 R]
   /ToUnicode 8 0 R
@@ -33,7 +33,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /BZVPLP+NotoSansDevanagari-Regular
+  /BaseFont /XKQQZJ+NotoSansDevanagari-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -49,7 +49,7 @@ endobj
 5 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /BZVPLP+NotoSansDevanagari-Regular
+  /FontName /XKQQZJ+NotoSansDevanagari-Regular
   /Flags 4
   /FontBBox [-456 -398 1037 896]
   /ItalicAngle 0
@@ -403,7 +403,7 @@ trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(Z6CxNWL3BQGLnC3XWU2Qjw==) (Z6CxNWL3BQGLnC3XWU2Qjw==)]
+  /ID [(jiu0pEjJzYMh/HfBmOSDrQ==) (jiu0pEjJzYMh/HfBmOSDrQ==)]
 >>
 startxref
 10552

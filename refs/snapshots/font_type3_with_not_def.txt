@@ -76,7 +76,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /QKIKYQ+TwitterColorEmojiSVGinOT
+  /BaseFont /WXEIMS+TwitterColorEmojiSVGinOT
   /Encoding /Identity-H
   /DescendantFonts [8 0 R]
   /ToUnicode 14 0 R
@@ -87,7 +87,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /QKIKYQ+TwitterColorEmojiSVGinOT
+  /BaseFont /WXEIMS+TwitterColorEmojiSVGinOT
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -103,7 +103,7 @@ endobj
 9 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /QKIKYQ+TwitterColorEmojiSVGinOT
+  /FontName /WXEIMS+TwitterColorEmojiSVGinOT
   /Flags 4
   /FontBBox [28.808594 -100.09766 972.16797 958.9844]
   /ItalicAngle 0
@@ -370,7 +370,7 @@ trailer
 <<
   /Size 19
   /Root 18 0 R
-  /ID [(ArWK1eVdJXiervyexweckA==) (ArWK1eVdJXiervyexweckA==)]
+  /ID [(9FYPeQ9lrxMxYHA7kzM9GA==) (9FYPeQ9lrxMxYHA7kzM9GA==)]
 >>
 startxref
 6032

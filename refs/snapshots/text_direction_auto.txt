@@ -22,7 +22,7 @@ endobj
 <<
   /Type /Font
   /Subtype /Type0
-  /BaseFont /RCQWLM+NotoSansArabic-Regular
+  /BaseFont /ZHQVDE+NotoSansArabic-Regular
   /Encoding /Identity-H
   /DescendantFonts [4 0 R]
   /ToUnicode 8 0 R
@@ -33,7 +33,7 @@ endobj
 <<
   /Type /Font
   /Subtype /CIDFontType2
-  /BaseFont /RCQWLM+NotoSansArabic-Regular
+  /BaseFont /ZHQVDE+NotoSansArabic-Regular
   /CIDSystemInfo <<
     /Registry (Adobe)
     /Ordering (Identity)
@@ -49,7 +49,7 @@ endobj
 5 0 obj
 <<
   /Type /FontDescriptor
-  /FontName /RCQWLM+NotoSansArabic-Regular
+  /FontName /ZHQVDE+NotoSansArabic-Regular
   /Flags 4
   /FontBBox [-25 -393 612 714]
   /ItalicAngle 0
@@ -246,7 +246,7 @@ trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(Q5wC+mPF6GqoVS7FeFw+uA==) (Q5wC+mPF6GqoVS7FeFw+uA==)]
+  /ID [(OeULx3alPzth6X74yxiaJA==) (OeULx3alPzth6X74yxiaJA==)]
 >>
 startxref
 6232
