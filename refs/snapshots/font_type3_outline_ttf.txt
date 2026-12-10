@@ -1,0 +1,328 @@
+%PDF-1.7
+%AAAA
+
+1 0 obj
+<<
+  /Type /Pages
+  /Count 1
+  /Kids [8 0 R]
+>>
+endobj
+
+2 0 obj
+[/Separation /Test#20green /DeviceRGB <<
+  /FunctionType 2
+  /Domain [0 1]
+  /Range [0 1 0 1 0 1]
+  /C0 [1 1 1]
+  /C1 [0 0.7058824 0]
+  /N 1
+>>]
+endobj
+
+3 0 obj
+<<
+  /Type /ExtGState
+  /ca 0.5
+>>
+endobj
+
+4 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+  /ColorSpace <<
+    /c0 2 0 R
+  >>
+  /ExtGState <<
+    /g0 3 0 R
+  >>
+  /Font <<
+    /f0 7 0 R
+  >>
+>>
+endobj
+
+5 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+>>
+endobj
+
+6 0 obj
+<<
+  /Type /FontDescriptor
+  /FontName /NotoSans-Regular
+  /Flags 4
+  /FontBBox [0 -240 638 717]
+  /ItalicAngle 0
+  /Ascent 717
+  /Descent -240
+  /FontFamily (NotoSans-Regular)
+  /FontStretch /Normal
+  /FontWeight 400
+>>
+endobj
+
+7 0 obj
+<<
+  /Type /Font
+  /Subtype /Type3
+  /Resources 5 0 R
+  /Name /NotoSans-Regular
+  /FontBBox [0 -240 638 717]
+  /ToUnicode 12 0 R
+  /FontMatrix [0.001 0 0 0.001 0 0]
+  /FirstChar 0
+  /LastChar 2
+  /Widths [639 615 260]
+  /FontDescriptor 6 0 R
+  /CharProcs <<
+    /g0 9 0 R
+    /g1 10 0 R
+    /g2 11 0 R
+  >>
+  /Encoding <<
+    /Type /Encoding
+    /Differences [0 /g0 /g1 /g2]
+  >>
+>>
+endobj
+
+8 0 obj
+<<
+  /Type /Page
+  /Resources 4 0 R
+  /MediaBox [0 0 595 842]
+  /Parent 1 0 R
+  /Contents 13 0 R
+>>
+endobj
+
+9 0 obj
+<<
+  /Length 326
+>>
+stream
+639 0 0 0 638 717 d1
+545 0 m
+459 221 l
+176 221 l
+91 0 l
+0 0 l
+279 717 l
+360 717 l
+638 0 l
+h
+352 517 m
+350 522.3333 346.66666 532 342 546 c
+337.33334 560 332.83334 574.5 328.5 589.5 c
+324.16666 604.5 320.66666 616 318 624 c
+313.33334 603.3333 308 583.1667 302 563.5 c
+296 543.8333 291 528.3333 287 517 c
+206 301 l
+432 301 l
+h
+f
+endstream
+endobj
+
+10 0 obj
+<<
+  /Length 1037
+>>
+stream
+615 0 55 -240 530 546 d1
+275 546 m
+310.33334 546 342.16666 539.3333 370.5 526 c
+398.83334 512.6667 423 492.33334 443 465 c
+448 465 l
+460 536 l
+530 536 l
+530 -9 l
+530 -85.666664 510.5 -143.33333 471.5 -182 c
+432.5 -220.66667 372 -240 290 -240 c
+211.33333 -240 147 -228.66667 97 -206 c
+97 -125 l
+149.66667 -153 215.66667 -167 295 -167 c
+341 -167 377.16666 -153.5 403.5 -126.5 c
+429.83334 -99.5 443 -62.666668 443 -16 c
+443 5 l
+443 13 443.33334 24.5 444 39.5 c
+444.66666 54.5 445.33334 65 446 71 c
+442 71 l
+406 17 350.66666 -10 276 -10 c
+206.66667 -10 152.5 14.333333 113.5 63 c
+74.5 111.666664 55 179.66667 55 267 c
+55 352.33334 74.5 420.16666 113.5 470.5 c
+152.5 520.8333 206.33333 546 275 546 c
+h
+287 472 m
+242.33333 472 207.66667 454.16666 183 418.5 c
+158.33333 382.83334 146 332 146 266 c
+146 200 158.16667 149.5 182.5 114.5 c
+206.83333 79.5 242.33333 62 289 62 c
+343 62 382.33334 76.5 407 105.5 c
+431.66666 134.5 444 181.33333 444 246 c
+444 267 l
+444 340.33334 431.33334 392.83334 406 424.5 c
+380.66666 456.16666 341 472 287 472 c
+h
+f
+endstream
+endobj
+
+11 0 obj
+<<
+  /Length 16
+>>
+stream
+260 0 0 0 0 0 d1
+endstream
+endobj
+
+12 0 obj
+<<
+  /Length 637
+  /Type /CMap
+  /WMode 0
+>>
+stream
+%!PS-Adobe-3.0 Resource-CMap
+%%DocumentNeededResources: procset CIDInit
+%%IncludeResource: procset CIDInit
+%%BeginResource: CMap Custom
+%%Title: (Custom Adobe Identity 0)
+%%Version: 1
+%%EndComments
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo 3 dict dup begin
+    /Registry (Adobe) def
+    /Ordering (Identity) def
+    /Supplement 0 def
+end def
+/CMapName /Custom def
+/CMapVersion 1 def
+/CMapType 0 def
+/WMode 0 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+3 beginbfchar
+<00> <0041>
+<01> <0067>
+<02> <0020>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+%%EndResource
+%%EOF
+endstream
+endobj
+
+13 0 obj
+<<
+  /Length 607
+>>
+stream
+q
+1 0 0 -1 0 842 cm
+0 0 1 rg
+BT
+0 Tr
+/f0 36 Tf
+1 0 0 -1 20 50 Tm
+[(\000\001\002\000\001)] TJ
+ET
+Q
+q
+1 0 0 -1 0 842 cm
+1 0 0 rg
+BT
+0 Tr
+/f0 36 Tf
+1 0 0 -1 20 100 Tm
+[(\000\001\002\000\001)] TJ
+ET
+Q
+q
+1 0 0 -1 0 842 cm
+0.5019608 g
+BT
+0 Tr
+/f0 36 Tf
+1 0 0 -1 20 150 Tm
+[(\000\001\002\000\001)] TJ
+ET
+Q
+q
+1 0 0 -1 0 842 cm
+1 0 0 0 k
+BT
+0 Tr
+/f0 36 Tf
+1 0 0 -1 20 200 Tm
+[(\000\001\002\000\001)] TJ
+ET
+Q
+q
+1 0 0 -1 0 842 cm
+/c0 cs
+1 scn
+BT
+0 Tr
+/f0 36 Tf
+1 0 0 -1 20 250 Tm
+[(\000\001\002\000\001)] TJ
+ET
+Q
+q
+1 0 0 -1 0 842 cm
+/g0 gs
+0 0 1 rg
+BT
+0 Tr
+/f0 36 Tf
+1 0 0 -1 20 300 Tm
+[(\000\001\002\000\001)] TJ
+ET
+Q
+endstream
+endobj
+
+14 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+>>
+endobj
+
+xref
+0 15
+0000000000 65535 f
+0000000016 00000 n
+0000000080 00000 n
+0000000241 00000 n
+0000000292 00000 n
+0000000455 00000 n
+0000000517 00000 n
+0000000754 00000 n
+0000001153 00000 n
+0000001269 00000 n
+0000001649 00000 n
+0000002742 00000 n
+0000002812 00000 n
+0000003529 00000 n
+0000004191 00000 n
+trailer
+<<
+  /Size 15
+  /Root 14 0 R
+  /ID [(DdY8wRdKIDefUPk5bI5x0w==) (DdY8wRdKIDefUPk5bI5x0w==)]
+>>
+startxref
+4246
+%%EOF

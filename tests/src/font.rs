@@ -1,3 +1,5 @@
+mod restricted_conversion;
+
 mod bitmap {
     use krilla::color::rgb;
     use krilla::geom::{PathBuilder, Point, Rect};
@@ -504,10 +506,398 @@ mod cid {
 mod type3 {
     use krilla::geom::Point;
     use krilla::page::Page;
+    use krilla::surface::Surface;
     use krilla::text::{Font, TextDirection};
     use krilla_macros::snapshot;
 
     use crate::TWITTER_COLOR_EMOJI;
+
+    fn draw_outline_colors(surface: &mut Surface, font: Font, outlined: bool) {
+        use krilla::color::{cmyk, luma, rgb, separation, Color};
+        use krilla::num::NormalizedF32;
+        use krilla::paint::Fill;
+        let spot = separation::Color::new(
+            255,
+            separation::SeparationSpace::new(
+                separation::SeparationColorant::Custom("Test green".into()),
+                rgb::Color::new(0, 180, 0).into(),
+            ),
+        );
+        let colors: [Color; 6] = [
+            rgb::Color::new(0, 0, 255).into(),
+            rgb::Color::new(255, 0, 0).into(),
+            luma::Color::new(128).into(),
+            cmyk::Color::new(255, 0, 0, 0).into(),
+            spot.into(),
+            rgb::Color::new(0, 0, 255).into(),
+        ];
+        for (index, color) in colors.into_iter().enumerate() {
+            surface.set_fill(Some(Fill {
+                paint: color.into(),
+                opacity: if index == 5 {
+                    NormalizedF32::new(0.5).unwrap()
+                } else {
+                    NormalizedF32::ONE
+                },
+                ..Default::default()
+            }));
+            // Repeat a glyph across colors and include an empty outline (space).
+            surface.draw_text(
+                Point::from_xy(20.0, 50.0 + index as f32 * 50.0),
+                font.clone(),
+                36.0,
+                "Ag Ag",
+                outlined,
+                TextDirection::Auto,
+            );
+        }
+    }
+
+    fn outline_document(font: Font, outlined: bool) -> Vec<u8> {
+        let mut document = krilla::Document::new_with(crate::settings_restricted_type3());
+        let mut page = document.start_page();
+        let mut surface = page.surface();
+        draw_outline_colors(&mut surface, font, outlined);
+        surface.finish();
+        page.finish();
+        document.finish().unwrap()
+    }
+
+    fn assert_outline_font(pdf: &[u8]) {
+        let pdf = std::str::from_utf8(pdf).unwrap();
+        assert!(pdf.contains("/Subtype /Type3"));
+        assert!(pdf.contains("/ToUnicode"));
+        assert!(
+            pdf.contains("/LastChar 2"),
+            "glyphs should be reused across colors"
+        );
+        assert!(pdf.contains(" d1\n"));
+        assert!(!pdf.contains("/FontFile"));
+        assert!(!pdf.contains("/CIDFont"));
+        assert!(!pdf.contains(" d0\n"));
+        assert!(pdf.contains("0 0 1 rg"));
+        assert!(pdf.contains("1 0 0 rg"));
+        assert!(pdf.contains("1 0 0 0 k"));
+        assert!(pdf.contains("/Separation /Test#20green"));
+    }
+
+    #[test]
+    fn font_type3_outline_ttf() {
+        let font = font_with_fs_type(&crate::NOTO_SANS, Some(2));
+        let pdf = outline_document(font.clone(), false);
+        assert_outline_font(&pdf);
+        if crate::STORE.is_some() {
+            crate::write_snapshot_to_store(
+                "font_type3_outline_ttf_paths",
+                &outline_document(font, true),
+            );
+        }
+        crate::check_snapshot("font_type3_outline_ttf", &pdf, true);
+    }
+
+    #[test]
+    fn font_type3_outline_cff() {
+        let font = font_with_fs_type(&crate::LATIN_MODERN_ROMAN, Some(2));
+        let pdf = outline_document(font.clone(), false);
+        assert_outline_font(&pdf);
+        if crate::STORE.is_some() {
+            crate::write_snapshot_to_store(
+                "font_type3_outline_cff_paths",
+                &outline_document(font, true),
+            );
+        }
+        crate::check_snapshot("font_type3_outline_cff", &pdf, true);
+    }
+
+    #[test]
+    fn font_type3_outline_variable() {
+        use krilla::text::Tag;
+        for data in [crate::NOTO_SANS_VAR.clone(), crate::CANTARELL_VAR.clone()] {
+            let data = data_with_fs_type(&data, Some(2));
+            let font = Font::new_variable(data, 0, &[(Tag::new(b"wght"), 700.0)]).unwrap();
+            assert_outline_font(&outline_document(font, false));
+        }
+    }
+
+    #[test]
+    fn font_type3_mixed_embedding() {
+        use krilla::Document;
+
+        for data in [crate::NOTO_SANS.clone(), crate::LATIN_MODERN_ROMAN.clone()] {
+            let normal = font_with_fs_type(&data, Some(0));
+            let type3 = font_with_fs_type(&data, Some(2));
+            assert_ne!(normal, type3);
+            assert_eq!(type3, type3.clone());
+
+            // Register each mode first in turn to check that the document applies
+            // conversion only to its restricted fonts.
+            for fonts in [
+                [normal.clone(), type3.clone()],
+                [type3.clone(), normal.clone()],
+            ] {
+                let mut document = Document::new_with(crate::settings_restricted_type3());
+                let mut page = document.start_page();
+                let mut surface = page.surface();
+                surface.set_fill(Some(crate::blue_fill(1.0)));
+                for (index, font) in fonts.into_iter().cycle().take(4).enumerate() {
+                    surface.draw_text(
+                        Point::from_xy(20.0, 50.0 + index as f32 * 50.0),
+                        font,
+                        36.0,
+                        "Ag Ag",
+                        false,
+                        TextDirection::Auto,
+                    );
+                }
+                surface.finish();
+                page.finish();
+                let pdf = document.finish().unwrap();
+                let pdf = std::str::from_utf8(&pdf).unwrap();
+                assert_eq!(pdf.matches("/Subtype /Type3").count(), 1);
+                assert_eq!(pdf.matches("/Subtype /Type0").count(), 1);
+                assert_eq!(pdf.matches("/FontFile").count(), 1);
+                assert!(pdf.contains(" d1\n"));
+            }
+        }
+    }
+
+    // Modify only in-memory copies of the test fonts, keeping their checksums
+    // valid so fonts with different permissions also have distinct identities.
+    pub(super) fn font_with_fs_type(data: &krilla::Data, fs_type: Option<u16>) -> Font {
+        Font::new(data_with_fs_type(data, fs_type), 0).unwrap()
+    }
+
+    fn data_with_fs_type(data: &krilla::Data, fs_type: Option<u16>) -> krilla::Data {
+        fn checksum(data: &[u8]) -> u32 {
+            data.chunks(4).fold(0u32, |sum, chunk| {
+                let mut bytes = [0; 4];
+                bytes[..chunk.len()].copy_from_slice(chunk);
+                sum.wrapping_add(u32::from_be_bytes(bytes))
+            })
+        }
+
+        let font = skrifa::FontRef::new(data.as_ref()).unwrap();
+        let records = font.table_directory().table_records();
+        let (index, os2) = records
+            .iter()
+            .enumerate()
+            .find(|(_, record)| record.tag() == skrifa::Tag::new(b"OS/2"))
+            .unwrap();
+        let head = records
+            .iter()
+            .find(|record| record.tag() == skrifa::Tag::new(b"head"))
+            .unwrap();
+        let head_offset = head.offset() as usize;
+        let offset = os2.offset() as usize;
+        let length = os2.length() as usize;
+        let record_offset = 12 + index * 16;
+        let mut bytes = data.as_ref().to_vec();
+        if let Some(fs_type) = fs_type {
+            bytes[offset + 8..offset + 10].copy_from_slice(&fs_type.to_be_bytes());
+            let sum = checksum(&bytes[offset..offset + length]);
+            bytes[record_offset + 4..record_offset + 8].copy_from_slice(&sum.to_be_bytes());
+        } else {
+            // Hide OS/2 under an unknown tag while retaining table order.
+            bytes[record_offset..record_offset + 4].copy_from_slice(b"OS/3");
+        }
+        bytes[head_offset + 8..head_offset + 12].fill(0);
+        let adjustment = 0xB1B0_AFBAu32.wrapping_sub(checksum(&bytes));
+        bytes[head_offset + 8..head_offset + 12].copy_from_slice(&adjustment.to_be_bytes());
+        bytes.into()
+    }
+
+    #[test]
+    fn font_type3_if_restricted_flags() {
+        for data in [&*crate::NOTO_SANS, &*crate::LATIN_MODERN_ROMAN] {
+            for (flags, restricted) in [
+                (Some(0), false),
+                (Some(2), true),
+                (Some(4), false),
+                (Some(8), false),
+                (Some(6), false),
+                (Some(10), false),
+                (Some(14), false),
+                (Some(0x102), true),
+                (Some(0x202), true),
+                (Some(0x100), false),
+                (Some(0x200), false),
+                (None, false),
+            ] {
+                let font = font_with_fs_type(data, flags);
+                let conditional = font.clone();
+                let pdf = outline_document(conditional, false);
+                if restricted {
+                    assert_outline_font(&pdf);
+                } else {
+                    let pdf = std::str::from_utf8(&pdf).unwrap();
+                    assert!(pdf.contains("/FontFile"), "{flags:?}");
+                    assert!(!pdf.contains("/Subtype /Type3"), "{flags:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn font_type3_if_restricted_validation() {
+        use krilla::configure::ValidationError;
+        use krilla::Document;
+
+        let document = |fonts: &[Font], convert| {
+            let mut document = Document::new_with(krilla::SerializeSettings {
+                convert_restricted_fonts_to_type3: convert,
+                ..crate::settings_19()
+            });
+            document.set_metadata(crate::metadata_1());
+            let mut page = document.start_page();
+            let mut surface = page.surface();
+            surface.set_fill(Some(crate::blue_fill(1.0)));
+            for (index, font) in fonts.iter().enumerate() {
+                surface.draw_text(
+                    Point::from_xy(20.0, 50.0 + index as f32 * 50.0),
+                    font.clone(),
+                    36.0,
+                    "Ag Ag",
+                    false,
+                    TextDirection::Auto,
+                );
+            }
+            surface.finish();
+            page.finish();
+            document
+        };
+
+        for data in [&*crate::NOTO_SANS, &*crate::LATIN_MODERN_ROMAN] {
+            let restricted = font_with_fs_type(data, Some(2));
+            assert_eq!(
+                crate::validation_errors(document(&[restricted.clone()], false).finish()),
+                vec![ValidationError::RestrictedLicense(restricted.clone())],
+            );
+            let conditional = restricted;
+            let pdf = document(&[conditional.clone()], true).finish().unwrap();
+            let pdf = String::from_utf8_lossy(&pdf);
+            assert!(pdf.contains("/Subtype /Type3"));
+            assert!(!pdf.contains("/FontFile"));
+
+            let unrestricted = font_with_fs_type(data, Some(0));
+            for fonts in [
+                [conditional.clone(), unrestricted.clone()],
+                [unrestricted, conditional],
+            ] {
+                let pdf = document(&fonts, true).finish().unwrap();
+                let pdf = String::from_utf8_lossy(&pdf);
+                assert_eq!(pdf.matches("/Subtype /Type3").count(), 1);
+                assert_eq!(pdf.matches("/Subtype /Type0").count(), 1);
+                assert_eq!(pdf.matches("/FontFile").count(), 1);
+            }
+        }
+    }
+
+    fn draw_complex_paints(surface: &mut Surface, outlined: bool) {
+        use krilla::paint::{Fill, LinearGradient, Pattern, Stroke};
+        let font = font_with_fs_type(&crate::NOTO_SANS, Some(2));
+        for index in 0..3 {
+            surface.set_fill(if index == 2 {
+                None
+            } else {
+                Some(Fill {
+                    paint: LinearGradient {
+                        x1: 0.0,
+                        y1: 0.0,
+                        x2: 100.0,
+                        y2: 0.0,
+                        transform: Default::default(),
+                        spread_method: Default::default(),
+                        stops: crate::stops_with_3_solid_1(),
+                        anti_alias: false,
+                    }
+                    .into(),
+                    ..Default::default()
+                })
+            });
+            surface.set_stroke((index != 0).then(|| Stroke {
+                width: 2.0,
+                ..Default::default()
+            }));
+            surface.draw_text(
+                Point::from_xy(20.0, 50.0 + index as f32 * 50.0),
+                font.clone(),
+                36.0,
+                "Ag",
+                outlined,
+                TextDirection::Auto,
+            );
+        }
+        let pattern_stream = crate::basic_pattern_stream(surface.stream_builder());
+        surface.set_stroke(None);
+        surface.set_fill(Some(Fill {
+            paint: Pattern {
+                stream: pattern_stream,
+                transform: Default::default(),
+                width: 20.0,
+                height: 20.0,
+            }
+            .into(),
+            ..Default::default()
+        }));
+        surface.draw_text(
+            Point::from_xy(20.0, 200.0),
+            font,
+            36.0,
+            "Ag",
+            outlined,
+            TextDirection::Auto,
+        );
+    }
+
+    #[test]
+    fn font_type3_outline_complex_paints() {
+        let render = |convert, outlined| {
+            let mut document = krilla::Document::new_with(krilla::SerializeSettings {
+                convert_restricted_fonts_to_type3: convert,
+                ..crate::settings_1()
+            });
+            let mut page = document.start_page();
+            let mut surface = page.surface();
+            draw_complex_paints(&mut surface, outlined);
+            surface.finish();
+            page.finish();
+            document.finish().unwrap()
+        };
+        let automatic = render(true, false);
+        let explicit = render(false, true);
+        let automatic_text = std::str::from_utf8(&automatic).unwrap();
+        assert_eq!(automatic_text.matches("/ActualText (Ag)").count(), 4);
+        assert!(!automatic_text.contains("/FontFile"));
+        // Only the replacement-text wrappers should differ in the content streams.
+        let streams = |pdf: &[u8]| {
+            let text = std::str::from_utf8(pdf).unwrap();
+            text.split("\nstream\n")
+                .skip(1)
+                .map(|stream| {
+                    stream
+                        .split("\nendstream")
+                        .next()
+                        .unwrap()
+                        .lines()
+                        .filter(|line| {
+                            !line.contains("/ActualText")
+                                && !line.contains("/Span <<")
+                                && !line.contains(">> BDC")
+                                && line.trim() != "EMC"
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                })
+                .collect::<Vec<_>>()
+        };
+        let automatic_streams = streams(&automatic);
+        assert!(!automatic_streams.is_empty());
+        assert_eq!(automatic_streams, streams(&explicit));
+        if crate::STORE.is_some() {
+            crate::write_snapshot_to_store("font_type3_complex_paints", &automatic);
+            crate::write_snapshot_to_store("font_type3_complex_paints_paths", &explicit);
+        }
+    }
 
     #[snapshot(settings_1)]
     fn font_type3_color_glyphs(page: &mut Page) {

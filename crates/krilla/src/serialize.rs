@@ -97,6 +97,24 @@ impl ValidationState {
 /// Settings that should be applied when creating a PDF document.
 #[derive(Clone, Debug)]
 pub struct SerializeSettings {
+    /// Convert TrueType and CFF outline fonts with restricted embedding permissions
+    /// (`OS/2.fsType & 0xF == 2`) to Type 3 throughout the document. Defaults to `false`.
+    /// Unrestricted fonts and color glyphs keep their existing behavior.
+    ///
+    /// Conversion applies independently of the configured validators and whether
+    /// export is strict or relaxed. When disabled, native embedding follows the
+    /// existing validation rules. All other conformance checks remain active:
+    /// conversion alone does not establish PDF/A or PDF/UA conformance.
+    ///
+    /// Converted glyphs inherit solid fill colors, including grayscale, RGB, CMYK,
+    /// and Separation colors, and retain Unicode mappings. Hinting is not preserved.
+    /// Gradients, patterns, and stroked text use paths with `ActualText` to preserve
+    /// appearance. Search and selection then require support for `ActualText` on
+    /// graphics, which Poppler does not provide. Explicitly outlined text is unaffected.
+    ///
+    /// This setting controls serialization and does not determine whether a font
+    /// license permits embedding or outline conversion.
+    pub convert_restricted_fonts_to_type3: bool,
     /// Whether to write PDFs in a way that is easier to inspect manually. This
     /// will result in larger file sizes.
     pub pretty: bool,
@@ -175,6 +193,10 @@ pub struct SerializeSettings {
 pub type RenderSvgGlyphFn = fn(&[u8], rgb::Color, GlyphId, (f32, f32), &mut Surface) -> Option<()>;
 
 impl SerializeSettings {
+    pub(crate) fn should_convert_font_to_type3(&self, font: &Font) -> bool {
+        self.convert_restricted_fonts_to_type3 && font.has_restricted_license()
+    }
+
     pub(crate) fn pdf_version(&self) -> PdfVersion {
         self.configuration.version()
     }
@@ -193,6 +215,7 @@ impl SerializeSettings {
 impl Default for SerializeSettings {
     fn default() -> Self {
         Self {
+            convert_restricted_fonts_to_type3: false,
             pretty: false,
             ascii_compatible: false,
             compress_content_streams: true,
@@ -507,10 +530,17 @@ impl SerializeContext {
     }
 
     pub(crate) fn register_font_container(&mut self, font: Font) -> Rc<RefCell<FontContainer>> {
+        let settings = self.serialize_settings();
         self.global_objects
             .font_map
             .entry(font.clone())
-            .or_insert_with(|| Rc::new(RefCell::new(FontContainer::new(font.clone()))))
+            .or_insert_with(|| {
+                let convert_to_type3 = settings.should_convert_font_to_type3(&font);
+                Rc::new(RefCell::new(FontContainer::new(
+                    font.clone(),
+                    convert_to_type3,
+                )))
+            })
             .clone()
     }
 
