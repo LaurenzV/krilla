@@ -11,6 +11,7 @@ use super::{FontIdentifier, Type3Identifier};
 use crate::chunk_container::ChunkContainer;
 use crate::color::rgb;
 use crate::configure::PdfVersion;
+use crate::content::write_path;
 use crate::geom::Path;
 use crate::geom::{Rect, Transform};
 use crate::graphics::paint::Fill;
@@ -22,8 +23,7 @@ use crate::surface::Location;
 use crate::text::cid::write_cmap_entry;
 use crate::text::cid::{CMAP_NAME, IDENTITY_H, SYSTEM_INFO};
 use crate::text::outline::glyph_path;
-use crate::text::GlyphId;
-use crate::text::{self, Font, Palette};
+use crate::text::{self, should_outline, Font, GlyphId, Palette};
 use crate::util::NameExt;
 
 pub(crate) type Gid = u8;
@@ -86,21 +86,31 @@ impl Type3Font {
         u16::try_from(self.glyphs.len()).unwrap()
     }
 
+    fn glyph_key(&self, mut glyph: ColoredGlyph) -> ColoredGlyph {
+        // Outline glyphs inherit their fill and can share a CharProc across colors.
+        if should_outline(&self.font, glyph.glyph_id) {
+            glyph.context_color = rgb::Color::black();
+        }
+        glyph
+    }
+
     #[inline]
     pub(crate) fn covers(&self, glyph: &ColoredGlyph) -> bool {
-        self.glyph_set.contains(glyph)
+        self.glyph_set.contains(&self.glyph_key(glyph.clone()))
     }
 
     #[inline]
     pub(crate) fn get_gid(&self, glyph: &ColoredGlyph) -> Option<u8> {
+        let glyph = self.glyph_key(glyph.clone());
         self.glyphs
             .iter()
-            .position(|g| g == glyph)
+            .position(|g| *g == glyph)
             .and_then(|n| u8::try_from(n).ok())
     }
 
     #[inline]
     pub(crate) fn add_glyph(&mut self, glyph: ColoredGlyph) -> u8 {
+        let glyph = self.glyph_key(glyph);
         if let Some(pos) = self.get_gid(&glyph) {
             pos
         } else {
@@ -145,62 +155,80 @@ impl Type3Font {
         let mut rd_builder = ResourceDictionaryBuilder::new();
         let mut font_bbox = Rect::from_xywh(0.0, 0.0, 1.0, 1.0).unwrap();
 
+        let convert_to_type3 = sc
+            .serialize_settings()
+            .should_convert_font_to_type3(&self.font);
         let glyph_streams = self
             .glyphs
             .iter()
             .enumerate()
             .map(|(index, glyph)| {
-                let mut stream_surface =
-                    StreamBuilder::new(sc, chunk_container, Transform::identity());
-                let mut surface = stream_surface.surface();
-                surface.set_font_palette(glyph.font_palette.clone());
-
-                // In case this returns `None`, the surface is guaranteed to be empty.
-                let drawn_color_glyph = text::draw_color_glyph(
-                    self.font.clone(),
-                    glyph.context_color,
-                    glyph.glyph_id,
-                    Transform::default(),
-                    &mut surface,
-                );
-
-                if drawn_color_glyph.is_none() {
-                    // If this code path is reached, either we are dealing with a glyph that has no outline
-                    // (like .notdef), or it means we tried to create a Type3
-                    // font from a font that does not have any (valid) color/bitmap/svg table.
-                    // Therefore, as a last resort we draw the outline glyph as a black glyph.
-                    // PDF does have the concept of shape glyphs which take the color or where
-                    // they are drawn from.
-                    // The problem with those is that they seemingly have very bad viewer support. For
-                    // example, filled glyphs with gradients become broken in some viewers,
-                    // and stroking does not work at all consistently. Because of this,
-                    // we don't bother trying to implement it for now.
-
-                    // If this is the case (i.e. no color glyph was drawn, either because no table
-                    // exists or an error occurred, the surface is guaranteed to be empty.
-                    // So we can just safely draw the outline glyph instead without having to
-                    // worry about the surface being "dirty".
-                    if let Some(path) = glyph_path(self.font.clone(), glyph.glyph_id) {
-                        surface.set_fill(Some(Fill::default()));
-                        surface.set_stroke(None);
-                        surface.draw_path(&Path(path));
-                    }
-                };
-
-                surface.finish();
-                let stream = stream_surface.finish();
                 let mut content = sc.new_content();
+                if convert_to_type3 && should_outline(&self.font, glyph.glyph_id) {
+                    // Shape glyphs inherit the caller's fill, preserving the original
+                    // color space rather than converting CMYK or spot colors to RGB.
+                    let path = glyph_path(self.font.clone(), glyph.glyph_id);
+                    let bbox = path.as_ref().map(|p| p.bounds());
+                    content.start_shape_glyph(
+                        self.widths[index],
+                        bbox.map_or(0.0, |b| b.left()),
+                        bbox.map_or(0.0, |b| b.top()),
+                        bbox.map_or(0.0, |b| b.right()),
+                        bbox.map_or(0.0, |b| b.bottom()),
+                    );
+                    if let Some(path) = path {
+                        font_bbox.expand(&Rect::from_tsp(path.bounds()));
+                        write_path(&mut content, path.segments());
+                        content.fill_nonzero();
+                    }
+                } else {
+                    let mut stream_surface =
+                        StreamBuilder::new(sc, chunk_container, Transform::identity());
+                    let mut surface = stream_surface.surface();
+                    surface.set_font_palette(glyph.font_palette.clone());
 
-                // I considered writing into the stream directly instead of creating an XObject
-                // and showing that, but it seems like many viewers don't like that, and emojis
-                // look messed up. Using XObjects seems like the best choice here.
-                content.start_color_glyph(self.widths[index]);
-                let x_object = XObject::new(stream, false, None, None);
-                if !x_object.is_empty() {
-                    font_bbox.expand(&x_object.bbox());
-                    let x_name = rd_builder
-                        .register_resource(sc.register_resourceable(chunk_container, x_object));
-                    content.x_object(x_name.to_pdf_name());
+                    // In case this returns `None`, the surface is guaranteed to be empty.
+                    let drawn_color_glyph = text::draw_color_glyph(
+                        self.font.clone(),
+                        glyph.context_color,
+                        glyph.glyph_id,
+                        Transform::default(),
+                        &mut surface,
+                    );
+
+                    if drawn_color_glyph.is_none() {
+                        // If this code path is reached, either we are dealing with a glyph that has no outline
+                        // (like .notdef), or it means we tried to create a Type3
+                        // font from a font that does not have any (valid) color/bitmap/svg table.
+                        // Therefore, as a last resort we draw the outline glyph as a black glyph.
+                        // Forced outline glyphs use shape CharProcs above. Preserve the
+                        // existing fallback for color fonts whose rendering failed.
+
+                        // If this is the case (i.e. no color glyph was drawn, either because no table
+                        // exists or an error occurred, the surface is guaranteed to be empty.
+                        // So we can just safely draw the outline glyph instead without having to
+                        // worry about the surface being "dirty".
+                        if let Some(path) = glyph_path(self.font.clone(), glyph.glyph_id) {
+                            surface.set_fill(Some(Fill::default()));
+                            surface.set_stroke(None);
+                            surface.draw_path(&Path(path));
+                        }
+                    };
+
+                    surface.finish();
+                    let stream = stream_surface.finish();
+
+                    // I considered writing into the stream directly instead of creating an XObject
+                    // and showing that, but it seems like many viewers don't like that, and emojis
+                    // look messed up. Using XObjects seems like the best choice here.
+                    content.start_color_glyph(self.widths[index]);
+                    let x_object = XObject::new(stream, false, None, None);
+                    if !x_object.is_empty() {
+                        font_bbox.expand(&x_object.bbox());
+                        let x_name = rd_builder
+                            .register_resource(sc.register_resourceable(chunk_container, x_object));
+                        content.x_object(x_name.to_pdf_name());
+                    }
                 }
 
                 let stream = content.finish();

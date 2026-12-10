@@ -53,47 +53,58 @@ pub(crate) fn write_cmap_entry<G>(
             None,
         )),
         Some((text, loc)) => {
-            let mut invalid_codepoint = text.is_empty();
-            let mut invalid_code = None;
-            let mut private_unicode = None;
-
-            for c in text.chars() {
-                if matches!(c as u32, 0x0 | 0xFEFF | 0xFFFE) {
-                    invalid_code = Some(c);
-                    invalid_codepoint = true;
-                }
-
-                if matches!(c as u32, 0xE000..=0xF8FF | 0xF0000..=0xFFFFD | 0x100000..=0x10FFFD) {
-                    private_unicode = Some(c);
-                }
-            }
-
-            match invalid_code {
-                Some(c) => sc.register_validation_error(ValidationError::InvalidCodepointMapping(
-                    font.clone(),
-                    GlyphId::new(g.into()),
-                    c,
-                    *loc,
-                )),
-                None if invalid_codepoint => sc.register_validation_error(
-                    ValidationError::NoCodepointMapping(font.clone(), GlyphId::new(g.into()), *loc),
-                ),
-                _ => {}
-            }
-
-            if let Some(code) = private_unicode {
-                sc.register_validation_error(ValidationError::UnicodePrivateArea(
-                    font.clone(),
-                    GlyphId::new(g.into()),
-                    code,
-                    *loc,
-                ));
-            }
+            validate_codepoints(font, GlyphId::new(g.into()), text, *loc, sc);
 
             if !text.is_empty() {
                 cmap.pair_with_multiple(g, text.chars());
             }
         }
+    }
+}
+
+/// Validate Unicode text shared by font mappings and outlined text replacements.
+pub(crate) fn validate_codepoints(
+    font: &Font,
+    glyph: GlyphId,
+    text: &str,
+    location: Option<Location>,
+    sc: &mut SerializeContext,
+) {
+    let mut invalid_codepoint = text.is_empty();
+    let mut invalid_code = None;
+    let mut private_unicode = None;
+
+    for c in text.chars() {
+        if matches!(c as u32, 0x0 | 0xFEFF | 0xFFFE) {
+            invalid_code = Some(c);
+            invalid_codepoint = true;
+        }
+
+        if matches!(c as u32, 0xE000..=0xF8FF | 0xF0000..=0xFFFFD | 0x100000..=0x10FFFD) {
+            private_unicode = Some(c);
+        }
+    }
+
+    match invalid_code {
+        Some(c) => sc.register_validation_error(ValidationError::InvalidCodepointMapping(
+            font.clone(),
+            glyph,
+            c,
+            location,
+        )),
+        None if invalid_codepoint => sc.register_validation_error(
+            ValidationError::NoCodepointMapping(font.clone(), glyph, location),
+        ),
+        _ => {}
+    }
+
+    if let Some(code) = private_unicode {
+        sc.register_validation_error(ValidationError::UnicodePrivateArea(
+            font.clone(),
+            glyph,
+            code,
+            location,
+        ));
     }
 }
 
@@ -212,25 +223,7 @@ impl CIDFont {
             ));
         }
 
-        // OS/2 fsType has a few bits that describe which kind of license the font has. Of
-        // particular interest is bit 2 "Restricted License embedding", which places restrictions on
-        // font embedding that are incompatible with some PDF standards.
-        //
-        // The OpenType spec intended for the different bits to be mutually exclusive. However, some
-        // fonts have multiple of the bits sets. The OpenType spec was thus adjusted to require
-        // mutual exclusion, allowing applications to assume the least-restrictive specified
-        // variant. Specifically, it also clarifies that "For Restricted License embedding to take
-        // effect, the Embedding permissions sub-field must have the value 2 (that is, only bit 1 is
-        // set)."
-        //
-        // Hence, we are not checking `fsType & 2 != 0` (as would be usual for bit flags),
-        // but rather `fsType & 0xF == 2`.
-        if self
-            .font
-            .font_ref()
-            .os2()
-            .is_ok_and(|os2| os2.fs_type() & 0xF == 2)
-        {
+        if self.font.has_restricted_license() {
             sc.register_validation_error(ValidationError::RestrictedLicense(self.font.clone()));
         }
 

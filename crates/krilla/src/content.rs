@@ -178,6 +178,19 @@ impl ContentBuilder {
         self.active_marked_content = false;
     }
 
+    // Replacement text may nest inside a caller's tagged content. It has no
+    // MCID and must not change the state tracking that caller's tag.
+    pub(crate) fn begin_actual_text(&mut self, text: &str) {
+        self.content
+            .begin_marked_content_with_properties(Name(b"Span"))
+            .properties()
+            .actual_text(TextStr(text));
+    }
+
+    pub(crate) fn end_actual_text(&mut self) {
+        self.content.end_marked_content();
+    }
+
     pub(crate) fn concat_transform(&mut self, transform: &Transform) {
         self.graphics_states.transform(*transform);
     }
@@ -1289,46 +1302,7 @@ impl ContentBuilder {
     }
 
     fn content_draw_path(&mut self, path_data: impl Iterator<Item = PathSegment>) {
-        // Taken from resvg
-        fn calc(n1: f32, n2: f32) -> f32 {
-            (n1 + n2 * 2.0) / 3.0
-        }
-
-        let mut p_prev = None;
-
-        for operation in path_data {
-            match operation {
-                PathSegment::MoveTo(p) => {
-                    self.content.move_to(p.x, p.y);
-                    p_prev = Some(p);
-                }
-                PathSegment::LineTo(p) => {
-                    self.content.line_to(p.x, p.y);
-                    p_prev = Some(p);
-                }
-                PathSegment::QuadTo(p1, p2) => {
-                    // Since PDF doesn't support quad curves, we need to convert them into
-                    // cubic.
-                    let prev = p_prev.unwrap();
-                    self.content.cubic_to(
-                        calc(prev.x, p1.x),
-                        calc(prev.y, p1.y),
-                        calc(p2.x, p1.x),
-                        calc(p2.y, p1.y),
-                        p2.x,
-                        p2.y,
-                    );
-                    p_prev = Some(p2);
-                }
-                PathSegment::CubicTo(p1, p2, p3) => {
-                    self.content.cubic_to(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
-                    p_prev = Some(p3);
-                }
-                PathSegment::Close => {
-                    self.content.close_path();
-                }
-            };
-        }
+        write_path(&mut self.content, path_data);
     }
 
     fn get_color_space(&self, sc: &mut SerializeContext, color: &Color) -> ColorSpace {
@@ -1408,5 +1382,49 @@ pub(crate) fn set_solid_fill(content: &mut Content, color_space: ContentColorSpa
             content.set_fill_color_space(n.to_pdf_name());
             content.set_fill_color(color.to_pdf_color());
         }
+    }
+}
+
+/// Write path geometry without changing the graphics state.
+pub(crate) fn write_path(content: &mut Content, path_data: impl Iterator<Item = PathSegment>) {
+    // Taken from resvg
+    fn calc(n1: f32, n2: f32) -> f32 {
+        (n1 + n2 * 2.0) / 3.0
+    }
+
+    let mut p_prev = None;
+
+    for operation in path_data {
+        match operation {
+            PathSegment::MoveTo(p) => {
+                content.move_to(p.x, p.y);
+                p_prev = Some(p);
+            }
+            PathSegment::LineTo(p) => {
+                content.line_to(p.x, p.y);
+                p_prev = Some(p);
+            }
+            PathSegment::QuadTo(p1, p2) => {
+                // Since PDF doesn't support quad curves, we need to convert them into
+                // cubic.
+                let prev = p_prev.unwrap();
+                content.cubic_to(
+                    calc(prev.x, p1.x),
+                    calc(prev.y, p1.y),
+                    calc(p2.x, p1.x),
+                    calc(p2.y, p1.y),
+                    p2.x,
+                    p2.y,
+                );
+                p_prev = Some(p2);
+            }
+            PathSegment::CubicTo(p1, p2, p3) => {
+                content.cubic_to(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+                p_prev = Some(p3);
+            }
+            PathSegment::Close => {
+                content.close_path();
+            }
+        };
     }
 }

@@ -354,8 +354,62 @@ impl<'a> Surface<'a> {
         }
 
         let context_color = self.context_color();
+        // Type 3 text rendering modes and complex paints are inconsistent across
+        // viewers. Keep their appearance by drawing these runs directly as paths.
+        let type3_needs_paths = self
+            .sc
+            .serialize_settings()
+            .should_convert_font_to_type3(&font)
+            && (self.stroke.is_some()
+                || self
+                    .fill
+                    .as_ref()
+                    .is_some_and(|fill| !matches!(&fill.paint.0, InnerPaint::Color(_))));
         if outlined {
             self.outline_glyphs(glyphs, context_color, start, font, font_size);
+        } else if type3_needs_paths {
+            if glyphs.is_empty() {
+                return;
+            }
+
+            // Preserve the represented text when complex paints require paths.
+            // Sort and merge source ranges so RTL runs, repeated clusters and
+            // disjoint ranges contain each source character exactly once.
+            let mut ranges = Vec::with_capacity(glyphs.len());
+            for glyph in glyphs {
+                let range = glyph.text_range();
+                let glyph_text = &text[range.clone()];
+                crate::text::cid::validate_codepoints(
+                    &font,
+                    glyph.glyph_id(),
+                    glyph_text,
+                    glyph.location(),
+                    self.sc,
+                );
+                if glyph.glyph_id() == crate::text::GlyphId::new(0)
+                    || font.postscript_name() == Some("LastResort")
+                {
+                    self.sc
+                        .register_validation_error(ValidationError::ContainsNotDefGlyph(
+                            font.clone(),
+                            glyph.location(),
+                            glyph_text.to_string(),
+                        ));
+                }
+                ranges.push(range);
+            }
+            ranges.sort_unstable_by_key(|range| range.start);
+            let mut actual_text = String::new();
+            let mut end = 0;
+            for range in ranges {
+                if range.end > end {
+                    actual_text.push_str(&text[range.start.max(end)..range.end]);
+                    end = range.end;
+                }
+            }
+            self.bd.get_mut().begin_actual_text(&actual_text);
+            self.outline_glyphs(glyphs, context_color, start, font, font_size);
+            self.bd.get_mut().end_actual_text();
         } else {
             match (self.fill.as_ref(), self.stroke.as_ref()) {
                 (Some(f), Some(s)) => {

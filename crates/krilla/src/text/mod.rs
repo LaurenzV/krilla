@@ -9,6 +9,19 @@
 //! Even better is the fact that you do not need to take care of choosing the right
 //! table for drawing glyphs: All you need to do is to provide the [`Font`] object with
 //! an appropriate index.
+//!
+//! # Restricted font embedding
+//!
+//! Set [`SerializeSettings::convert_restricted_fonts_to_type3`] to convert restricted
+//! outline fonts to Type 3 throughout a document, independently of its validators.
+//! By default, outline fonts are embedded natively and embedding restrictions are handled
+//! by the configured PDF/A or PDF/UA validators. Relaxed export reports violations
+//! and omits identification for the affected standards.
+//!
+//! Conversion leaves all other conformance checks active. Callers remain responsible
+//! for appropriate tagging, metadata, and permissions to use or convert their fonts.
+//!
+//! [`SerializeSettings::convert_restricted_fonts_to_type3`]: crate::SerializeSettings::convert_restricted_fonts_to_type3
 
 use std::collections::HashMap;
 use std::fmt::Debug;
@@ -55,6 +68,7 @@ pub(crate) enum FontIdentifier {
 /// A container that holds all PDF fonts belonging to an OTF font.
 pub(crate) struct FontContainer {
     font: Font,
+    convert_to_type3: bool,
     type3_mapper: Type3FontMapper,
     cid_font: CIDFont,
     cid_cache: FxHashMap<u32, (FontIdentifier, PDFGlyph)>,
@@ -62,9 +76,10 @@ pub(crate) struct FontContainer {
 }
 
 impl FontContainer {
-    pub(crate) fn new(font: Font) -> Self {
+    pub(crate) fn new(font: Font, convert_to_type3: bool) -> Self {
         Self {
             font: font.clone(),
+            convert_to_type3,
             type3_mapper: Type3FontMapper::new(font.clone()),
             cid_font: CIDFont::new(font.clone()),
             cid_cache: Default::default(),
@@ -126,7 +141,7 @@ impl FontContainer {
         {
             // We already know whether this glyph uses a CID or Type3 glyph.
             e.clone()
-        } else if should_outline(&self.font, glyph.glyph_id) {
+        } else if !self.convert_to_type3 && should_outline(&self.font, glyph.glyph_id) {
             let cid = self.cid_font.add_glyph(glyph.glyph_id);
             let res = (self.cid_font.identifier(), PDFGlyph::Cid(cid));
             self.cid_cache.insert(glyph.glyph_id.to_u32(), res.clone());

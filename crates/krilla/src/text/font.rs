@@ -168,6 +168,16 @@ impl Font {
         }))))
     }
 
+    pub(crate) fn has_restricted_license(&self) -> bool {
+        // The embedding permission bits are intended to be mutually exclusive.
+        // For fonts with multiple bits set, use the least restrictive permission:
+        // restricted embedding applies only when the permission subfield is 2.
+        // Mask the subfield so unrelated flags do not change this decision.
+        self.font_ref()
+            .os2()
+            .is_ok_and(|os2| os2.fs_type() & 0xF == 2)
+    }
+
     pub(crate) fn postscript_name(&self) -> Option<&str> {
         self.0.font_info.postscript_name.as_deref()
     }
