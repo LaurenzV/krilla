@@ -1,3 +1,5 @@
+use image::codecs::jpeg::JpegEncoder;
+use image::ExtendedColorType;
 use krilla::geom::{Size, Transform};
 use krilla::image::Image;
 use krilla::page::Page;
@@ -85,14 +87,42 @@ fn image_luma8_jpg(surface: &mut Surface) {
     image_visreg_impl(surface, "luma8.jpg", load_jpg_image);
 }
 
+fn striped_jpeg(width: u32, height: u32) -> Image {
+    const COLORS: [[u8; 3]; 8] = [
+        [230, 40, 40],
+        [240, 140, 30],
+        [240, 220, 40],
+        [60, 180, 60],
+        [40, 190, 200],
+        [40, 90, 220],
+        [130, 60, 200],
+        [220, 50, 160],
+    ];
+
+    let length = u64::from(width.max(height));
+    let mut pixels = Vec::with_capacity((width * height * 3) as usize);
+    for y in 0..height {
+        for x in 0..width {
+            let position = u64::from(if width >= height { x } else { y });
+            pixels.extend_from_slice(&COLORS[(position * 8 / length) as usize]);
+        }
+    }
+
+    let mut data = Vec::new();
+    JpegEncoder::new_with_quality(&mut data, 90)
+        .encode(&pixels, width, height, ExtendedColorType::Rgb8)
+        .unwrap();
+    Image::from_jpeg(data.into(), false).unwrap()
+}
+
 #[visreg(all)]
 fn image_jpeg_max_dimensions(surface: &mut Surface) {
-    let wide = load_jpg_image("rgb8_max_width.jpg");
-    surface.draw_image(wide, Size::from_wh(200.0, 100.0).unwrap());
+    let max = u32::from(u16::MAX / 2);
 
-    let tall = load_jpg_image("rgb8_max_height.jpg");
+    surface.draw_image(striped_jpeg(max, 16), Size::from_wh(200.0, 100.0).unwrap());
+
     surface.push_transform(&Transform::from_translate(0.0, 100.0));
-    surface.draw_image(tall, Size::from_wh(200.0, 100.0).unwrap());
+    surface.draw_image(striped_jpeg(16, max), Size::from_wh(200.0, 100.0).unwrap());
     surface.pop();
 }
 
