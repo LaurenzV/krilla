@@ -20,6 +20,7 @@ use ::png::{BitDepth, ColorType, Transformations};
 use flate2::write::ZlibEncoder;
 use pdf_writer::{Dict, Finish, Name, Ref, Str};
 use zune_jpeg::zune_core::colorspace::ColorSpace;
+use zune_jpeg::zune_core::options::DecoderOptions;
 use zune_jpeg::JpegDecoder;
 
 use crate::chunk_container::ChunkContainer;
@@ -673,12 +674,22 @@ fn set_indexed_colorspace(
     color_space.finish();
 }
 
-fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
-    let reader = Cursor::new(data);
-    let mut decoder = JpegDecoder::new(reader);
+fn read_jpeg_headers(data: &[u8]) -> Result<JpegDecoder<Cursor<&[u8]>>, String> {
+    // We never decode the pixel data, but many viewers fail to decode JPEGs
+    // close to the format's maximum dimensions (libjpeg, for example, rejects
+    // anything above 65500 pixels), so we stay well below it.
+    let options = DecoderOptions::default()
+        .set_max_width((u16::MAX / 2).into())
+        .set_max_height((u16::MAX / 2).into());
+    let mut decoder = JpegDecoder::new_with_options(Cursor::new(data), options);
     decoder
         .decode_headers()
         .map_err(|e| e.to_string().to_ascii_lowercase())?;
+    Ok(decoder)
+}
+
+fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+    let decoder = read_jpeg_headers(data)?;
 
     let size = {
         let dimensions = decoder
@@ -706,12 +717,7 @@ fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
 }
 
 fn decode_jpeg(data: Data) -> Result<Repr, String> {
-    let reader = Cursor::new(data.as_ref());
-    let mut decoder = JpegDecoder::new(reader);
-    decoder
-        .decode_headers()
-        .map_err(|e| e.to_string().to_ascii_lowercase())?;
-
+    let decoder = read_jpeg_headers(data.as_ref())?;
     let input_color_space = decoder
         .input_colorspace()
         .ok_or("failed to read image colorspace".to_string())?;
