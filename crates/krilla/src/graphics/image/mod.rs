@@ -675,11 +675,12 @@ fn set_indexed_colorspace(
 }
 
 fn read_jpeg_headers(data: &[u8]) -> Result<JpegDecoder<Cursor<&[u8]>>, String> {
-    // We never decode the pixel data, so there is no reason to restrict the
-    // dimensions beyond what JPEG itself can represent.
+    // We never decode the pixel data, but many viewers fail to decode JPEGs
+    // close to the format's maximum dimensions (libjpeg, for example, rejects
+    // anything above 65500 pixels), so we stay well below it.
     let options = DecoderOptions::default()
-        .set_max_width(u16::MAX.into())
-        .set_max_height(u16::MAX.into());
+        .set_max_width((u16::MAX / 2).into())
+        .set_max_height((u16::MAX / 2).into());
     let mut decoder = JpegDecoder::new_with_options(Cursor::new(data), options);
     decoder
         .decode_headers()

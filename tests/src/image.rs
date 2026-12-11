@@ -1,4 +1,4 @@
-use krilla::geom::Size;
+use krilla::geom::{Size, Transform};
 use krilla::image::Image;
 use krilla::page::Page;
 use krilla::surface::Surface;
@@ -85,31 +85,15 @@ fn image_luma8_jpg(surface: &mut Surface) {
     image_visreg_impl(surface, "luma8.jpg", load_jpg_image);
 }
 
-#[test]
-fn image_jpeg_max_dimensions() {
-    fn grayscale_jpeg(width: u32, height: u32) -> Vec<u8> {
-        let mut data = Vec::new();
-        let pixels = vec![128; (width * height) as usize];
-        image::codecs::jpeg::JpegEncoder::new(&mut data)
-            .encode(&pixels, width, height, image::ExtendedColorType::L8)
-            .unwrap();
-        data
-    }
+#[visreg(all)]
+fn image_jpeg_max_dimensions(surface: &mut Surface) {
+    let wide = load_jpg_image("rgb8_max_width.jpg");
+    surface.draw_image(wide, Size::from_wh(200.0, 100.0).unwrap());
 
-    for (width, height) in [(u16::MAX.into(), 1), (1, u16::MAX.into())] {
-        let jpeg = grayscale_jpeg(width, height);
-        let image = Image::from_jpeg(jpeg.clone().into(), false).unwrap();
-        assert_eq!(image.size(), (width, height));
-
-        let mut document = Document::new();
-        let mut page = document.start_page();
-        page.surface()
-            .draw_image(image, Size::from_wh(100.0, 100.0).unwrap());
-        page.finish();
-
-        let pdf = document.finish().unwrap();
-        assert!(pdf.windows(jpeg.len()).any(|bytes| bytes == jpeg));
-    }
+    let tall = load_jpg_image("rgb8_max_height.jpg");
+    surface.push_transform(&Transform::from_translate(0.0, 100.0));
+    surface.draw_image(tall, Size::from_wh(200.0, 100.0).unwrap());
+    surface.pop();
 }
 
 #[visreg(pdfium, mupdf, pdfbox, poppler, quartz)]
