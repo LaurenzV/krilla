@@ -20,6 +20,7 @@ use ::png::{BitDepth, ColorType, Transformations};
 use flate2::write::ZlibEncoder;
 use pdf_writer::{Dict, Finish, Name, Ref, Str};
 use zune_jpeg::zune_core::colorspace::ColorSpace;
+use zune_jpeg::zune_core::options::DecoderOptions;
 use zune_jpeg::JpegDecoder;
 
 use crate::chunk_container::ChunkContainer;
@@ -256,6 +257,8 @@ impl Image {
     }
 
     /// Create a new bitmap image from a `.jpg` file.
+    ///
+    /// The maximum width and height are each 25,000 pixels.
     pub fn from_jpeg(data: Data, interpolate: bool) -> Result<Image, String> {
         let hash = data.as_ref().sip_hash();
         let metadata = jpeg_metadata(data.as_ref())?;
@@ -673,12 +676,20 @@ fn set_indexed_colorspace(
     color_space.finish();
 }
 
-fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
-    let reader = Cursor::new(data);
-    let mut decoder = JpegDecoder::new(reader);
+fn read_jpeg_headers(data: &[u8]) -> Result<JpegDecoder<Cursor<&[u8]>>, String> {
+    const MAX_JPEG_DIMENSION: usize = 25_000;
+    let options = DecoderOptions::default()
+        .set_max_width(MAX_JPEG_DIMENSION)
+        .set_max_height(MAX_JPEG_DIMENSION);
+    let mut decoder = JpegDecoder::new_with_options(Cursor::new(data), options);
     decoder
         .decode_headers()
         .map_err(|e| e.to_string().to_ascii_lowercase())?;
+    Ok(decoder)
+}
+
+fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+    let decoder = read_jpeg_headers(data)?;
 
     let size = {
         let dimensions = decoder
@@ -706,12 +717,7 @@ fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
 }
 
 fn decode_jpeg(data: Data) -> Result<Repr, String> {
-    let reader = Cursor::new(data.as_ref());
-    let mut decoder = JpegDecoder::new(reader);
-    decoder
-        .decode_headers()
-        .map_err(|e| e.to_string().to_ascii_lowercase())?;
-
+    let decoder = read_jpeg_headers(data.as_ref())?;
     let input_color_space = decoder
         .input_colorspace()
         .ok_or("failed to read image colorspace".to_string())?;
