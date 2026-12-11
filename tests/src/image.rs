@@ -86,7 +86,7 @@ fn image_luma8_jpg(surface: &mut Surface) {
 }
 
 #[test]
-fn image_jpeg_dimension_limit() {
+fn image_jpeg_max_dimensions() {
     fn grayscale_jpeg(width: u32, height: u32) -> Vec<u8> {
         let mut data = Vec::new();
         let pixels = vec![128; (width * height) as usize];
@@ -96,7 +96,7 @@ fn image_jpeg_dimension_limit() {
         data
     }
 
-    for (width, height) in [(25_000, 1), (1, 25_000)] {
+    for (width, height) in [(u16::MAX.into(), 1), (1, u16::MAX.into())] {
         let jpeg = grayscale_jpeg(width, height);
         let image = Image::from_jpeg(jpeg.clone().into(), false).unwrap();
         assert_eq!(image.size(), (width, height));
@@ -109,11 +109,6 @@ fn image_jpeg_dimension_limit() {
 
         let pdf = document.finish().unwrap();
         assert!(pdf.windows(jpeg.len()).any(|bytes| bytes == jpeg));
-    }
-
-    for (width, height) in [(25_001, 1), (1, 25_001)] {
-        let jpeg = grayscale_jpeg(width, height);
-        assert!(Image::from_jpeg(jpeg.into(), false).is_err());
     }
 }
 

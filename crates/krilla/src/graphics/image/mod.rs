@@ -257,8 +257,6 @@ impl Image {
     }
 
     /// Create a new bitmap image from a `.jpg` file.
-    ///
-    /// The maximum width and height are each 25,000 pixels.
     pub fn from_jpeg(data: Data, interpolate: bool) -> Result<Image, String> {
         let hash = data.as_ref().sip_hash();
         let metadata = jpeg_metadata(data.as_ref())?;
@@ -677,10 +675,11 @@ fn set_indexed_colorspace(
 }
 
 fn read_jpeg_headers(data: &[u8]) -> Result<JpegDecoder<Cursor<&[u8]>>, String> {
-    const MAX_JPEG_DIMENSION: usize = 25_000;
+    // We never decode the pixel data, so there is no reason to restrict the
+    // dimensions beyond what JPEG itself can represent.
     let options = DecoderOptions::default()
-        .set_max_width(MAX_JPEG_DIMENSION)
-        .set_max_height(MAX_JPEG_DIMENSION);
+        .set_max_width(u16::MAX.into())
+        .set_max_height(u16::MAX.into());
     let mut decoder = JpegDecoder::new_with_options(Cursor::new(data), options);
     decoder
         .decode_headers()
