@@ -82,10 +82,11 @@ impl FontContainer {
 
     #[inline]
     pub(crate) fn font_identifier(&self, glyph: ColoredGlyph) -> Option<FontIdentifier> {
+        let glyph = glyph.normalized(&self.font);
         let (id, _) = self
             .cid_cache
             .get(&glyph.glyph_id.to_u32())
-            .or_else(|| self.type3_cache.get(&glyph.to_owned()))?;
+            .or_else(|| self.type3_cache.get(&glyph))?;
         Some(id.clone())
     }
 
@@ -119,14 +120,15 @@ impl FontContainer {
 
     #[inline]
     pub(crate) fn add_glyph(&mut self, glyph: ColoredGlyph) -> (FontIdentifier, PDFGlyph) {
+        let glyph = glyph.normalized(&self.font);
         if let Some(e) = self
             .cid_cache
             .get(&glyph.glyph_id.to_u32())
-            .or_else(|| self.type3_cache.get(&glyph.to_owned()))
+            .or_else(|| self.type3_cache.get(&glyph))
         {
             // We already know whether this glyph uses a CID or Type3 glyph.
             e.clone()
-        } else if should_outline(&self.font, glyph.glyph_id) {
+        } else if !self.font.type3_shape_glyphs() && should_outline(&self.font, glyph.glyph_id) {
             let cid = self.cid_font.add_glyph(glyph.glyph_id);
             let res = (self.cid_font.identifier(), PDFGlyph::Cid(cid));
             self.cid_cache.insert(glyph.glyph_id.to_u32(), res.clone());
@@ -185,7 +187,8 @@ impl PdfFont for Type3Font {
     }
 
     fn get_gid(&self, glyph: ColoredGlyph) -> Option<PDFGlyph> {
-        self.get_gid(&glyph.to_owned()).map(PDFGlyph::Type3)
+        self.get_gid(&glyph.normalized(&Type3Font::font(self)))
+            .map(PDFGlyph::Type3)
     }
 
     fn force_fill(&self) -> bool {
