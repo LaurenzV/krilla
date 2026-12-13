@@ -53,57 +53,47 @@ pub(crate) fn write_cmap_entry<G>(
             None,
         )),
         Some((text, loc)) => {
-            validate_codepoints(font, GlyphId::new(g.into()), text, *loc, sc);
+            let mut invalid_codepoint = text.is_empty();
+            let mut invalid_code = None;
+            let mut private_unicode = None;
+
+            for c in text.chars() {
+                if matches!(c as u32, 0x0 | 0xFEFF | 0xFFFE) {
+                    invalid_code = Some(c);
+                    invalid_codepoint = true;
+                }
+
+                if matches!(c as u32, 0xE000..=0xF8FF | 0xF0000..=0xFFFFD | 0x100000..=0x10FFFD) {
+                    private_unicode = Some(c);
+                }
+            }
+
+            match invalid_code {
+                Some(c) => sc.register_validation_error(ValidationError::InvalidCodepointMapping(
+                    font.clone(),
+                    GlyphId::new(g.into()),
+                    c,
+                    *loc,
+                )),
+                None if invalid_codepoint => sc.register_validation_error(
+                    ValidationError::NoCodepointMapping(font.clone(), GlyphId::new(g.into()), *loc),
+                ),
+                _ => {}
+            }
+
+            if let Some(code) = private_unicode {
+                sc.register_validation_error(ValidationError::UnicodePrivateArea(
+                    font.clone(),
+                    GlyphId::new(g.into()),
+                    code,
+                    *loc,
+                ));
+            }
 
             if !text.is_empty() {
                 cmap.pair_with_multiple(g, text.chars());
             }
         }
-    }
-}
-
-pub(crate) fn validate_codepoints(
-    font: &Font,
-    glyph: GlyphId,
-    text: &str,
-    location: Option<Location>,
-    sc: &mut SerializeContext,
-) {
-    let mut invalid_codepoint = text.is_empty();
-    let mut invalid_code = None;
-    let mut private_unicode = None;
-
-    for c in text.chars() {
-        if matches!(c as u32, 0x0 | 0xFEFF | 0xFFFE) {
-            invalid_code = Some(c);
-            invalid_codepoint = true;
-        }
-
-        if matches!(c as u32, 0xE000..=0xF8FF | 0xF0000..=0xFFFFD | 0x100000..=0x10FFFD) {
-            private_unicode = Some(c);
-        }
-    }
-
-    match invalid_code {
-        Some(c) => sc.register_validation_error(ValidationError::InvalidCodepointMapping(
-            font.clone(),
-            glyph,
-            c,
-            location,
-        )),
-        None if invalid_codepoint => sc.register_validation_error(
-            ValidationError::NoCodepointMapping(font.clone(), glyph, location),
-        ),
-        _ => {}
-    }
-
-    if let Some(code) = private_unicode {
-        sc.register_validation_error(ValidationError::UnicodePrivateArea(
-            font.clone(),
-            glyph,
-            code,
-            location,
-        ));
     }
 }
 
