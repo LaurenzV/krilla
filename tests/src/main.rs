@@ -31,7 +31,7 @@ use krilla::stream::Stream;
 use krilla::stream::StreamBuilder;
 use krilla::surface::{Location, Surface};
 use krilla::text::Font;
-use krilla::text::{GlyphId, KrillaGlyph};
+use krilla::text::{GlyphId, KrillaGlyph, RestrictedFontPolicy};
 use krilla::Data;
 use krilla::Document;
 use krilla::SerializeSettings;
@@ -906,7 +906,6 @@ pub fn default() -> SerializeSettings {
 
 pub fn settings_1() -> SerializeSettings {
     SerializeSettings {
-        convert_restricted_fonts_to_type3: false,
         pretty: true,
         ascii_compatible: true,
         compress_content_streams: false,
@@ -916,13 +915,7 @@ pub fn settings_1() -> SerializeSettings {
         enable_tagging: true,
         configuration: Configuration::default(),
         render_svg_glyph_fn: render_svg_glyph,
-    }
-}
-
-pub fn settings_restricted_type3() -> SerializeSettings {
-    SerializeSettings {
-        convert_restricted_fonts_to_type3: true,
-        ..settings_1()
+        restricted_font_policy: RestrictedFontPolicy::Embed,
     }
 }
 
@@ -1214,6 +1207,34 @@ pub fn settings_34() -> SerializeSettings {
         pretty: false,
         ..settings_5()
     }
+}
+
+pub fn settings_35() -> SerializeSettings {
+    SerializeSettings {
+        restricted_font_policy: RestrictedFontPolicy::ConvertToType3,
+        ..settings_1()
+    }
+}
+
+pub fn settings_36() -> SerializeSettings {
+    SerializeSettings {
+        restricted_font_policy: RestrictedFontPolicy::ConvertToType3,
+        ..settings_7()
+    }
+}
+
+pub fn restricted_font(data: &Data) -> Font {
+    let os2 = FontRef::new(data.as_ref())
+        .unwrap()
+        .table_directory()
+        .table_records()
+        .iter()
+        .find(|record| record.tag() == skrifa::Tag::new(b"OS/2"))
+        .unwrap()
+        .offset() as usize;
+    let mut data = data.as_ref().to_vec();
+    data[os2 + 8..os2 + 10].copy_from_slice(&2u16.to_be_bytes());
+    Font::new(data.into(), 0).unwrap()
 }
 
 pub fn metadata_1() -> Metadata {

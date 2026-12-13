@@ -35,8 +35,9 @@ use crate::pdf::PdfDocument;
 use crate::serialize::SerializeContext;
 use crate::stream::{Stream, StreamBuilder};
 use crate::tagging::ArtifactType;
+use crate::text::cid::validate_codepoints;
 use crate::text::Font;
-use crate::text::{draw_glyph, Glyph, Palette};
+use crate::text::{draw_glyph, validate_notdef, Glyph, Palette};
 #[cfg(feature = "simple-text")]
 use crate::text::{shape::naive_shape, TextDirection};
 
@@ -303,6 +304,43 @@ impl<'a> Surface<'a> {
         self.bd.get_mut().active_variable_text = false;
     }
 
+    fn outline_glyphs_with_actual_text(
+        &mut self,
+        glyphs: &[impl Glyph],
+        context_color: rgb::Color,
+        start: Point,
+        font: Font,
+        text: &str,
+        font_size: f32,
+    ) {
+        if glyphs.is_empty() {
+            return;
+        }
+
+        for glyph in glyphs {
+            let glyph_text = &text[glyph.text_range()];
+            validate_codepoints(
+                &font,
+                glyph.glyph_id(),
+                glyph_text,
+                glyph.location(),
+                self.sc,
+            );
+            validate_notdef(self.sc, &font, glyph, glyph_text);
+        }
+
+        // Glyphs of the same cluster share a text range, and in RTL text the ranges are
+        // in reverse order.
+        let mut ranges = glyphs.iter().map(|g| g.text_range()).collect::<Vec<_>>();
+        ranges.sort_unstable_by_key(|range| range.start);
+        ranges.dedup();
+        let actual_text = ranges.into_iter().map(|r| &text[r]).collect::<String>();
+
+        self.bd.get_mut().begin_actual_text(&actual_text);
+        self.outline_glyphs(glyphs, context_color, start, font, font_size);
+        self.bd.get_mut().end_actual_text();
+    }
+
     fn outline_glyphs(
         &mut self,
         glyphs: &[impl Glyph],
@@ -354,8 +392,8 @@ impl<'a> Surface<'a> {
         }
 
         let context_color = self.context_color();
-        // Type 3 text rendering modes and complex paints are inconsistent across
-        // viewers. Keep their appearance by drawing these runs directly as paths.
+        // Stroking text rendering modes don't apply to Type 3 fonts (ISO 32000-2, 9.3.6), and
+        // pdfium and Poppler don't paint shape glyphs with pattern fills correctly.
         let type3_needs_paths = self
             .sc
             .serialize_settings()
@@ -368,48 +406,14 @@ impl<'a> Surface<'a> {
         if outlined {
             self.outline_glyphs(glyphs, context_color, start, font, font_size);
         } else if type3_needs_paths {
-            if glyphs.is_empty() {
-                return;
-            }
-
-            // Preserve the represented text when complex paints require paths.
-            // Sort and merge source ranges so RTL runs, repeated clusters and
-            // disjoint ranges contain each source character exactly once.
-            let mut ranges = Vec::with_capacity(glyphs.len());
-            for glyph in glyphs {
-                let range = glyph.text_range();
-                let glyph_text = &text[range.clone()];
-                crate::text::cid::validate_codepoints(
-                    &font,
-                    glyph.glyph_id(),
-                    glyph_text,
-                    glyph.location(),
-                    self.sc,
-                );
-                if glyph.glyph_id() == crate::text::GlyphId::new(0)
-                    || font.postscript_name() == Some("LastResort")
-                {
-                    self.sc
-                        .register_validation_error(ValidationError::ContainsNotDefGlyph(
-                            font.clone(),
-                            glyph.location(),
-                            glyph_text.to_string(),
-                        ));
-                }
-                ranges.push(range);
-            }
-            ranges.sort_unstable_by_key(|range| range.start);
-            let mut actual_text = String::new();
-            let mut end = 0;
-            for range in ranges {
-                if range.end > end {
-                    actual_text.push_str(&text[range.start.max(end)..range.end]);
-                    end = range.end;
-                }
-            }
-            self.bd.get_mut().begin_actual_text(&actual_text);
-            self.outline_glyphs(glyphs, context_color, start, font, font_size);
-            self.bd.get_mut().end_actual_text();
+            self.outline_glyphs_with_actual_text(
+                glyphs,
+                context_color,
+                start,
+                font,
+                text,
+                font_size,
+            );
         } else {
             match (self.fill.as_ref(), self.stroke.as_ref()) {
                 (Some(f), Some(s)) => {

@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::hash::Hash;
 use std::ops::DerefMut;
@@ -86,31 +87,36 @@ impl Type3Font {
         u16::try_from(self.glyphs.len()).unwrap()
     }
 
-    fn glyph_key(&self, mut glyph: ColoredGlyph) -> ColoredGlyph {
-        // Outline glyphs inherit their fill and can share a CharProc across colors.
-        if should_outline(&self.font, glyph.glyph_id) {
-            glyph.context_color = rgb::Color::black();
+    // Shape glyphs inherit the fill color, so a single glyph description serves all colors.
+    fn glyph_key<'a>(&self, glyph: &'a ColoredGlyph) -> Cow<'a, ColoredGlyph> {
+        if should_outline(&self.font, glyph.glyph_id) && glyph.context_color != rgb::Color::black()
+        {
+            Cow::Owned(ColoredGlyph {
+                context_color: rgb::Color::black(),
+                ..glyph.clone()
+            })
+        } else {
+            Cow::Borrowed(glyph)
         }
-        glyph
     }
 
     #[inline]
     pub(crate) fn covers(&self, glyph: &ColoredGlyph) -> bool {
-        self.glyph_set.contains(&self.glyph_key(glyph.clone()))
+        self.glyph_set.contains(self.glyph_key(glyph).as_ref())
     }
 
     #[inline]
     pub(crate) fn get_gid(&self, glyph: &ColoredGlyph) -> Option<u8> {
-        let glyph = self.glyph_key(glyph.clone());
+        let glyph = self.glyph_key(glyph);
         self.glyphs
             .iter()
-            .position(|g| *g == glyph)
+            .position(|g| g == glyph.as_ref())
             .and_then(|n| u8::try_from(n).ok())
     }
 
     #[inline]
     pub(crate) fn add_glyph(&mut self, glyph: ColoredGlyph) -> u8 {
-        let glyph = self.glyph_key(glyph);
+        let glyph = self.glyph_key(&glyph).into_owned();
         if let Some(pos) = self.get_gid(&glyph) {
             pos
         } else {
@@ -155,31 +161,27 @@ impl Type3Font {
         let mut rd_builder = ResourceDictionaryBuilder::new();
         let mut font_bbox = Rect::from_xywh(0.0, 0.0, 1.0, 1.0).unwrap();
 
-        let convert_to_type3 = sc
-            .serialize_settings()
-            .should_convert_font_to_type3(&self.font);
         let glyph_streams = self
             .glyphs
             .iter()
             .enumerate()
             .map(|(index, glyph)| {
                 let mut content = sc.new_content();
-                if convert_to_type3 && should_outline(&self.font, glyph.glyph_id) {
-                    // Shape glyphs inherit the caller's fill, preserving the original
-                    // color space rather than converting CMYK or spot colors to RGB.
-                    let path = glyph_path(self.font.clone(), glyph.glyph_id);
-                    let bbox = path.as_ref().map(|p| p.bounds());
-                    content.start_shape_glyph(
-                        self.widths[index],
-                        bbox.map_or(0.0, |b| b.left()),
-                        bbox.map_or(0.0, |b| b.top()),
-                        bbox.map_or(0.0, |b| b.right()),
-                        bbox.map_or(0.0, |b| b.bottom()),
-                    );
-                    if let Some(path) = path {
-                        font_bbox.expand(&Rect::from_tsp(path.bounds()));
+                if should_outline(&self.font, glyph.glyph_id) {
+                    if let Some(path) = glyph_path(self.font.clone(), glyph.glyph_id) {
+                        let bbox = path.bounds();
+                        content.start_shape_glyph(
+                            self.widths[index],
+                            bbox.left(),
+                            bbox.top(),
+                            bbox.right(),
+                            bbox.bottom(),
+                        );
+                        font_bbox.expand(&Rect::from_tsp(bbox));
                         write_path(&mut content, path.segments());
                         content.fill_nonzero();
+                    } else {
+                        content.start_shape_glyph(self.widths[index], 0.0, 0.0, 0.0, 0.0);
                     }
                 } else {
                     let mut stream_surface =
@@ -201,8 +203,6 @@ impl Type3Font {
                         // (like .notdef), or it means we tried to create a Type3
                         // font from a font that does not have any (valid) color/bitmap/svg table.
                         // Therefore, as a last resort we draw the outline glyph as a black glyph.
-                        // Forced outline glyphs use shape CharProcs above. Preserve the
-                        // existing fallback for color fonts whose rendering failed.
 
                         // If this is the case (i.e. no color glyph was drawn, either because no table
                         // exists or an error occurred, the surface is guaranteed to be empty.
@@ -523,10 +523,10 @@ pub(crate) fn base_font_name(font: &Font) -> String {
 #[cfg(test)]
 mod tests {
     use crate::color::rgb;
-    use crate::text::type3::{ColoredGlyph, Type3FontMapper};
+    use crate::text::type3::{ColoredGlyph, Type3Font, Type3FontMapper};
     use crate::text::Font;
     use crate::text::GlyphId;
-    use crate::util::test_utils::NOTO_COLOR_EMOJI_COLR;
+    use crate::util::test_utils::{NOTO_COLOR_EMOJI_COLR, NOTO_SANS};
 
     #[test]
     fn type3_more_than_256_glyphs() {
@@ -557,5 +557,22 @@ mod tests {
             None,
         ));
         assert_eq!(t3.fonts.len(), 2);
+    }
+
+    #[test]
+    fn type3_shape_glyphs_share_colors() {
+        let red = rgb::Color::new(255, 0, 0);
+        let blue = rgb::Color::new(0, 0, 255);
+
+        let mut t3 = Type3Font::new(Font::new(NOTO_SANS.clone(), 0).unwrap(), 0);
+        let gid = t3.add_glyph(ColoredGlyph::new(GlyphId::new(36), red, None));
+        let blue_glyph = ColoredGlyph::new(GlyphId::new(36), blue, None);
+        assert!(t3.covers(&blue_glyph));
+        assert_eq!(t3.get_gid(&blue_glyph), Some(gid));
+        assert_eq!(t3.add_glyph(blue_glyph), gid);
+
+        let mut t3 = Type3Font::new(Font::new(NOTO_COLOR_EMOJI_COLR.clone(), 0).unwrap(), 0);
+        t3.add_glyph(ColoredGlyph::new(GlyphId::new(20), red, None));
+        assert!(!t3.covers(&ColoredGlyph::new(GlyphId::new(20), blue, None)));
     }
 }

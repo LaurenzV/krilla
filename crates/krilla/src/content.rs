@@ -36,8 +36,8 @@ use crate::serialize::{MaybeDeviceColorSpace, SerializeContext};
 use crate::stream::Stream;
 use crate::text::group::{use_text_spanner, GlyphGroup, GlyphGrouper, GlyphSpan, GlyphSpanner};
 use crate::text::type3::ColoredGlyph;
+use crate::text::{validate_notdef, Glyph, Palette};
 use crate::text::{Font, FontContainer, FontIdentifier, PdfFont, PDF_UNITS_PER_EM};
-use crate::text::{Glyph, GlyphId, Palette};
 use crate::util::{calculate_stroke_bbox, NameExt};
 
 pub(crate) struct ContentBuilder {
@@ -178,8 +178,7 @@ impl ContentBuilder {
         self.active_marked_content = false;
     }
 
-    // Replacement text may nest inside a caller's tagged content. It has no
-    // MCID and must not change the state tracking that caller's tag.
+    // Doesn't set `active_marked_content`, so it can nest inside tagged content.
     pub(crate) fn begin_actual_text(&mut self, text: &str) {
         self.content
             .begin_marked_content_with_properties(Name(b"Span"))
@@ -596,16 +595,9 @@ impl ContentBuilder {
             Transform::from_row(1.0, 0.0, 0.0, -1.0, *cur_x, cur_y).to_pdf_transform(),
         );
 
+        let font = pdf_font.font();
         for glyph in glyphs {
-            if glyph.glyph_id() == GlyphId::new(0)
-                || pdf_font.font().postscript_name() == Some("LastResort")
-            {
-                sc.register_validation_error(ValidationError::ContainsNotDefGlyph(
-                    pdf_font.font(),
-                    glyph.location(),
-                    text[glyph.text_range()].to_string(),
-                ));
-            }
+            validate_notdef(sc, &font, glyph, &text[glyph.text_range()]);
         }
 
         // If it's just a single glyph and without an x_offset, there is no need for individual
@@ -836,10 +828,7 @@ impl ContentBuilder {
         reversed: bool,
     ) {
         if let Some(text) = fragment.actual_text() {
-            let mut actual_text = self
-                .content
-                .begin_marked_content_with_properties(Name(b"Span"));
-            actual_text.properties().actual_text(TextStr(text));
+            self.begin_actual_text(text);
         }
 
         if reversed {
@@ -875,7 +864,7 @@ impl ContentBuilder {
         }
 
         if fragment.actual_text().is_some() {
-            self.content.end_marked_content();
+            self.end_actual_text();
         }
     }
 
@@ -1385,7 +1374,6 @@ pub(crate) fn set_solid_fill(content: &mut Content, color_space: ContentColorSpa
     }
 }
 
-/// Write path geometry without changing the graphics state.
 pub(crate) fn write_path(content: &mut Content, path_data: impl Iterator<Item = PathSegment>) {
     // Taken from resvg
     fn calc(n1: f32, n2: f32) -> f32 {

@@ -62,7 +62,6 @@ pub(crate) fn write_cmap_entry<G>(
     }
 }
 
-/// Validate Unicode text shared by font mappings and outlined text replacements.
 pub(crate) fn validate_codepoints(
     font: &Font,
     glyph: GlyphId,

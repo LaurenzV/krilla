@@ -9,19 +9,6 @@
 //! Even better is the fact that you do not need to take care of choosing the right
 //! table for drawing glyphs: All you need to do is to provide the [`Font`] object with
 //! an appropriate index.
-//!
-//! # Restricted font embedding
-//!
-//! Set [`SerializeSettings::convert_restricted_fonts_to_type3`] to convert restricted
-//! outline fonts to Type 3 throughout a document, independently of its validators.
-//! By default, outline fonts are embedded natively and embedding restrictions are handled
-//! by the configured PDF/A or PDF/UA validators. Relaxed export reports violations
-//! and omits identification for the affected standards.
-//!
-//! Conversion leaves all other conformance checks active. Callers remain responsible
-//! for appropriate tagging, metadata, and permissions to use or convert their fonts.
-//!
-//! [`SerializeSettings::convert_restricted_fonts_to_type3`]: crate::SerializeSettings::convert_restricted_fonts_to_type3
 
 use std::collections::HashMap;
 use std::fmt::Debug;
@@ -29,6 +16,8 @@ use std::hash::Hash;
 
 use rustc_hash::FxHashMap;
 
+use crate::configure::ValidationError;
+use crate::serialize::{SerializeContext, SerializeSettings};
 use crate::text::cid::CIDFont;
 use crate::text::type3::{ColoredGlyph, Type3Font, Type3FontMapper, Type3ID};
 pub(crate) mod cid;
@@ -45,6 +34,38 @@ pub use glyph::*;
 pub use shape::TextDirection;
 
 pub(crate) const PDF_UNITS_PER_EM: f32 = 1000.0;
+
+pub(crate) fn validate_notdef(
+    sc: &mut SerializeContext,
+    font: &Font,
+    glyph: &impl Glyph,
+    text: &str,
+) {
+    if glyph.glyph_id() == GlyphId::new(0) || font.postscript_name() == Some("LastResort") {
+        sc.register_validation_error(ValidationError::ContainsNotDefGlyph(
+            font.clone(),
+            glyph.location(),
+            text.to_string(),
+        ));
+    }
+}
+
+/// How to handle fonts whose `OS/2` table only permits restricted license embedding.
+#[derive(Copy, Clone, Debug, Default, Hash, Eq, PartialEq)]
+pub enum RestrictedFontPolicy {
+    /// Embed the font program. This results in a validation error when exporting to
+    /// PDF/A or PDF/UA, which don't allow embedding such font programs.
+    #[default]
+    Embed,
+    /// Convert the glyph outlines into a Type 3 font, so that no font program is
+    /// embedded and the font can be used in PDF/A and PDF/UA. Whether the font's
+    /// license permits converting its outlines is for you to check.
+    ///
+    /// Hinting is lost, while color glyphs and outlined text are unaffected. Text with a
+    /// stroke or a non-solid fill is drawn as paths with `ActualText`, which not all
+    /// viewers use for text extraction.
+    ConvertToType3,
+}
 
 /// A unique CID identifier.
 #[derive(Clone, Debug, Hash, Eq, PartialEq)]
@@ -76,10 +97,10 @@ pub(crate) struct FontContainer {
 }
 
 impl FontContainer {
-    pub(crate) fn new(font: Font, convert_to_type3: bool) -> Self {
+    pub(crate) fn new(font: Font, settings: &SerializeSettings) -> Self {
         Self {
+            convert_to_type3: settings.should_convert_font_to_type3(&font),
             font: font.clone(),
-            convert_to_type3,
             type3_mapper: Type3FontMapper::new(font.clone()),
             cid_font: CIDFont::new(font.clone()),
             cid_cache: Default::default(),
