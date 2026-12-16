@@ -879,7 +879,7 @@ pub(crate) fn svg_impl(name: &str, renderer: Backend, ignore_renderer: bool) {
         size,
         SvgSettings {
             embed_text: true,
-            filter_scale: 2.0,
+            dpi: 144.0,
         },
     );
     surface.finish();

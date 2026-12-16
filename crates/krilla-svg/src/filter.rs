@@ -31,7 +31,7 @@ pub(crate) fn render(
                 (actual_bbox.width() / layer_bbox.width()),
                 (actual_bbox.height() / layer_bbox.height()),
             );
-            x_scale.max(y_scale) * process_context.svg_settings.filter_scale
+            x_scale.max(y_scale) * process_context.svg_settings.dpi / 72.0
         };
 
         let max_scale = {

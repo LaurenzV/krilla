@@ -40,16 +40,18 @@ pub struct SvgSettings {
     /// Whether text should be embedded as properly selectable text. Otherwise,
     /// it will be drawn as outlined paths instead.
     pub embed_text: bool,
-    /// How much filters, which will be converted to bitmaps, should be scaled. Higher values
-    /// mean better quality, but also bigger file sizes.
-    pub filter_scale: f32,
+    /// The resolution in dots per inch at which parts of the SVG that cannot be represented
+    /// natively in PDF, such as filters, are rasterized. Higher values mean better quality, but
+    /// also bigger file sizes. The longer side of a rasterized image is capped at 5000 pixels, so
+    /// very large elements may end up with a lower resolution.
+    pub dpi: f32,
 }
 
 impl Default for SvgSettings {
     fn default() -> Self {
         Self {
             embed_text: true,
-            filter_scale: 4.0,
+            dpi: 72.0,
         }
     }
 }

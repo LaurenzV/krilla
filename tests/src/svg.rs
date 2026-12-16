@@ -195,7 +195,7 @@ fn filters_in_groups(document: &mut Document, scale: f32) {
         &tree,
         size,
         SvgSettings {
-            filter_scale: 1.0,
+            dpi: 72.0,
             ..Default::default()
         },
     );
