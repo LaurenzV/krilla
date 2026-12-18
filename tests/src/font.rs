@@ -502,12 +502,20 @@ mod cid {
 }
 
 mod type3 {
-    use krilla::geom::Point;
+    use krilla::geom::{Point, Transform};
     use krilla::page::Page;
+    use krilla::paint::{Fill, LinearGradient, Pattern, Stroke};
+    use krilla::surface::Surface;
     use krilla::text::{Font, TextDirection};
-    use krilla_macros::snapshot;
+    use krilla_macros::{snapshot, visreg};
 
-    use crate::TWITTER_COLOR_EMOJI;
+    use krilla::{Document, SerializeSettings};
+
+    use crate::{
+        basic_pattern_stream, blue_fill, cmyk_fill, restricted_font, settings_1, settings_35,
+        stops_with_3_solid_1, LATIN_MODERN_ROMAN, NOTO_COLOR_EMOJI_COLR, NOTO_SANS,
+        TWITTER_COLOR_EMOJI,
+    };
 
     #[snapshot(settings_1)]
     fn font_type3_color_glyphs(page: &mut Page) {
@@ -551,5 +559,116 @@ mod type3 {
             false,
             TextDirection::Auto,
         );
+    }
+
+    fn draw_line(surface: &mut Surface, font: Font, line: usize) {
+        surface.draw_text(
+            Point::from_xy(10.0, 46.0 + line as f32 * 60.0),
+            font,
+            48.0,
+            "Ag Ag",
+            false,
+            TextDirection::Auto,
+        );
+    }
+
+    fn draw_restricted_text(surface: &mut Surface, font: Font) {
+        for (line, fill) in [blue_fill(1.0), cmyk_fill(1.0), blue_fill(0.5)]
+            .into_iter()
+            .enumerate()
+        {
+            surface.set_fill(Some(fill));
+            draw_line(surface, font.clone(), line);
+        }
+    }
+
+    #[visreg(settings_35, all, width = 150, height = 190)]
+    fn font_type3_restricted_ttf(surface: &mut Surface) {
+        draw_restricted_text(surface, restricted_font(&NOTO_SANS));
+    }
+
+    #[visreg(settings_35, all, width = 156, height = 190)]
+    fn font_type3_restricted_cff(surface: &mut Surface) {
+        draw_restricted_text(surface, restricted_font(&LATIN_MODERN_ROMAN));
+    }
+
+    #[visreg(settings_35, all, width = 150, height = 310)]
+    fn font_type3_restricted_complex_paints(surface: &mut Surface) {
+        let font = restricted_font(&NOTO_SANS);
+        let gradient = LinearGradient {
+            x1: 10.0,
+            y1: 0.0,
+            x2: 150.0,
+            y2: 0.0,
+            transform: Default::default(),
+            spread_method: Default::default(),
+            stops: stops_with_3_solid_1(),
+            anti_alias: false,
+        };
+        let pattern = Pattern {
+            stream: basic_pattern_stream(surface.stream_builder()),
+            transform: Transform::from_scale(2.0, 2.0),
+            width: 20.0,
+            height: 20.0,
+        };
+
+        surface.set_fill(Some(Fill {
+            paint: gradient.into(),
+            ..Default::default()
+        }));
+        draw_line(surface, font.clone(), 0);
+        surface.set_stroke(Some(Stroke::default()));
+        draw_line(surface, font.clone(), 1);
+        surface.set_fill(Some(blue_fill(1.0)));
+        draw_line(surface, font.clone(), 2);
+        surface.set_fill(None);
+        draw_line(surface, font.clone(), 3);
+        surface.set_stroke(None);
+        surface.set_fill(Some(Fill {
+            paint: pattern.into(),
+            ..Default::default()
+        }));
+        draw_line(surface, font, 4);
+    }
+
+    #[test]
+    fn font_type3_restricted_only_converts_outline_glyphs() {
+        let render = |font: Font, text: &str, outlined: bool, settings: SerializeSettings| {
+            let mut document = Document::new_with(settings);
+            let mut page = document.start_page();
+            let mut surface = page.surface();
+            surface.draw_text(
+                Point::from_xy(10.0, 46.0),
+                font,
+                48.0,
+                text,
+                outlined,
+                TextDirection::Auto,
+            );
+            surface.finish();
+            page.finish();
+            document.finish().unwrap()
+        };
+
+        for (font, text, outlined) in [
+            (Font::new(NOTO_SANS.clone(), 0).unwrap(), "Ag", false),
+            (restricted_font(&NOTO_COLOR_EMOJI_COLR), "😀", false),
+            (restricted_font(&NOTO_SANS), "Ag", true),
+        ] {
+            assert!(
+                render(font.clone(), text, outlined, settings_1())
+                    == render(font, text, outlined, settings_35())
+            );
+        }
+    }
+
+    #[snapshot(settings_35)]
+    fn font_type3_restricted(page: &mut Page) {
+        let font = restricted_font(&NOTO_SANS);
+        let mut surface = page.surface();
+        surface.set_fill(Some(blue_fill(1.0)));
+        draw_line(&mut surface, font.clone(), 0);
+        surface.set_fill(Some(cmyk_fill(1.0)));
+        draw_line(&mut surface, font, 1);
     }
 }
