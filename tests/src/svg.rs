@@ -6,7 +6,7 @@ use krilla::page::{Page, PageSettings};
 use krilla::surface::Surface;
 use krilla::Document;
 use krilla_macros::{snapshot, visreg};
-use krilla_svg::{SurfaceExt, SvgSettings};
+use krilla_svg::{FilterSettings, SurfaceExt, SvgSettings};
 
 use crate::{resolvers, SVGS_PATH};
 
@@ -195,7 +195,10 @@ fn filters_in_groups(document: &mut Document, scale: f32) {
         &tree,
         size,
         SvgSettings {
-            dpi: 72.0,
+            filter: FilterSettings {
+                dpi: 72.0,
+                ..Default::default()
+            },
             ..Default::default()
         },
     );

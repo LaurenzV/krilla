@@ -40,17 +40,37 @@ pub struct SvgSettings {
     /// Whether text should be embedded as properly selectable text. Otherwise,
     /// it will be drawn as outlined paths instead.
     pub embed_text: bool,
-    /// The resolution in dots per inch at which parts of the SVG that cannot be represented
-    /// natively in PDF, such as filters, are rasterized. Higher values mean better quality, but
-    /// also bigger file sizes.
-    pub dpi: f32,
+    /// Settings for filters, which are rasterized because they cannot be represented natively
+    /// in PDF.
+    pub filter: FilterSettings,
 }
 
 impl Default for SvgSettings {
     fn default() -> Self {
         Self {
             embed_text: true,
+            filter: FilterSettings::default(),
+        }
+    }
+}
+
+/// Settings that control how filters are rasterized.
+#[derive(Copy, Clone, Debug)]
+pub struct FilterSettings {
+    /// The resolution in dots per inch at which filters are rasterized. Higher values mean
+    /// better quality, but also bigger file sizes.
+    pub dpi: f32,
+    /// The maximum width and height in pixels of a rasterized filter. If a filter would
+    /// exceed it at the requested resolution, its resolution is lowered accordingly. `None`
+    /// means that there is no limit.
+    pub max_size: Option<u32>,
+}
+
+impl Default for FilterSettings {
+    fn default() -> Self {
+        Self {
             dpi: 72.0,
+            max_size: Some(5000),
         }
     }
 }

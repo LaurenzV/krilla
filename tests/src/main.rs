@@ -35,7 +35,7 @@ use krilla::text::{GlyphId, KrillaGlyph};
 use krilla::Data;
 use krilla::Document;
 use krilla::SerializeSettings;
-use krilla_svg::{render_svg_glyph, SurfaceExt, SvgSettings};
+use krilla_svg::{render_svg_glyph, FilterSettings, SurfaceExt, SvgSettings};
 use oxipng::{InFile, OutFile};
 #[cfg(feature = "visreg")]
 use sitro::{Backend, RenderOptions, RenderedDocument, RenderedPage, RENDER_INSTANCE};
@@ -879,7 +879,10 @@ pub(crate) fn svg_impl(name: &str, renderer: Backend, ignore_renderer: bool) {
         size,
         SvgSettings {
             embed_text: true,
-            dpi: 144.0,
+            filter: FilterSettings {
+                dpi: 144.0,
+                ..Default::default()
+            },
         },
     );
     surface.finish();
