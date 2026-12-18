@@ -42,8 +42,7 @@ pub struct SvgSettings {
     pub embed_text: bool,
     /// The resolution in dots per inch at which parts of the SVG that cannot be represented
     /// natively in PDF, such as filters, are rasterized. Higher values mean better quality, but
-    /// also bigger file sizes. The longer side of a rasterized image is capped at 5000 pixels, so
-    /// very large elements may end up with a lower resolution.
+    /// also bigger file sizes.
     pub dpi: f32,
 }
 

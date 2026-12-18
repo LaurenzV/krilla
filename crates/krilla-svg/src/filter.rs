@@ -25,28 +25,11 @@ pub(crate) fn render(
         let actual_bbox = group_layer_bbox
             .transform(surface.ctm().to_usvg())?
             .transform(group.transform())?;
-        // Calculate the necessary scale in the x/y direction, and take the maximum of that.
-        let scale = {
-            let (x_scale, y_scale) = (
-                (actual_bbox.width() / layer_bbox.width()),
-                (actual_bbox.height() / layer_bbox.height()),
-            );
-            x_scale.max(y_scale) * process_context.svg_settings.dpi / 72.0
-        };
-
-        let max_scale = {
-            // Let's try to avoid generating images that have more than 5000 pixels in either direction.
-            const PIXEL_THRESHOLD: f32 = 5000.0;
-            let (x_scale, y_scale) = (
-                (PIXEL_THRESHOLD / layer_bbox.width()),
-                (PIXEL_THRESHOLD / layer_bbox.height()),
-            );
-            // Take the minimum of that.
-            x_scale.min(y_scale)
-        };
-
-        // Take whichever is smaller.
-        scale.min(max_scale)
+        let (x_scale, y_scale) = (
+            (actual_bbox.width() / layer_bbox.width()),
+            (actual_bbox.height() / layer_bbox.height()),
+        );
+        x_scale.max(y_scale) * process_context.svg_settings.dpi / 72.0
     };
 
     let pixmap_size = Size::from_wh(
