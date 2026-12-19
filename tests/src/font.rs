@@ -362,8 +362,8 @@ mod cid {
     use krilla_macros::{snapshot, visreg};
 
     use crate::{
-        ASSETS_PATH, DEJAVU_SANS_MONO, FONT_PATH, LATIN_MODERN_ROMAN, NEW_CM_MATH, NOTO_SANS,
-        NOTO_SANS_ARABIC,
+        font_with_postscript_name, ASSETS_PATH, DEJAVU_SANS_MONO, FONT_PATH, LATIN_MODERN_ROMAN,
+        NEW_CM_MATH, NOTO_SANS, NOTO_SANS_ARABIC,
     };
 
     #[visreg(all, width = 171, height = 33)]
@@ -499,6 +499,26 @@ mod cid {
             TextDirection::Auto,
         );
     }
+
+    // See https://github.com/LaurenzV/krilla/issues/528. The PostScript name needs to be
+    // truncated, which must not split a multi-byte character.
+    #[snapshot]
+    fn font_long_non_ascii_postscript_name(page: &mut Page) {
+        let mut surface = page.surface();
+
+        let font_data = std::fs::read(FONT_PATH.join("NotoSerifSC_subset1.ttf")).unwrap();
+        let font_data = font_with_postscript_name(&font_data, &"é".repeat(60));
+        let font = Font::new(font_data, 0).unwrap();
+
+        surface.draw_text(
+            Point::from_xy(0.0, 25.0),
+            font,
+            25.0,
+            "智",
+            false,
+            TextDirection::Auto,
+        );
+    }
 }
 
 mod type3 {
@@ -507,7 +527,7 @@ mod type3 {
     use krilla::text::{Font, TextDirection};
     use krilla_macros::snapshot;
 
-    use crate::TWITTER_COLOR_EMOJI;
+    use crate::{font_with_postscript_name, TWITTER_COLOR_EMOJI};
 
     #[snapshot(settings_1)]
     fn font_type3_color_glyphs(page: &mut Page) {
@@ -548,6 +568,24 @@ mod type3 {
             Font::new(TWITTER_COLOR_EMOJI.clone(), 0).unwrap(),
             32.0,
             "H😄",
+            false,
+            TextDirection::Auto,
+        );
+    }
+
+    // See https://github.com/LaurenzV/krilla/issues/528.
+    #[snapshot]
+    fn font_type3_long_non_ascii_postscript_name(page: &mut Page) {
+        let mut surface = page.surface();
+
+        let font_data = font_with_postscript_name(TWITTER_COLOR_EMOJI.as_ref(), &"😀".repeat(30));
+        let font = Font::new(font_data, 0).unwrap();
+
+        surface.draw_text(
+            Point::from_xy(0.0, 25.0),
+            font,
+            25.0,
+            "😀",
             false,
             TextDirection::Auto,
         );

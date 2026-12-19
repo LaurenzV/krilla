@@ -487,7 +487,7 @@ pub(crate) fn base_font_name(font: &Font) -> String {
 
     let max_len = 127 - REST_LEN;
 
-    let trimmed = &postscript_name[..postscript_name.len().min(max_len)];
+    let trimmed = &postscript_name[..postscript_name.floor_char_boundary(max_len)];
 
     trimmed.to_string()
 }
