@@ -553,3 +553,175 @@ mod type3 {
         );
     }
 }
+
+mod type3_shape {
+    use krilla::geom::Point;
+    use krilla::page::Page;
+    use krilla::paint::{LinearGradient, SpreadMethod};
+    use krilla::text::{Font, GlyphId, KrillaGlyph, Tag, TextDirection};
+    use krilla::Document;
+    use krilla_macros::snapshot;
+
+    use crate::{
+        blue_fill, blue_stroke, red_fill, settings_1, stops_with_2_solid_1, LATIN_MODERN_ROMAN,
+        NOTO_SANS, NOTO_SANS_VAR, TWITTER_COLOR_EMOJI,
+    };
+
+    fn shape_font(data: &crate::Data) -> Font {
+        Font::new(data.clone(), 0)
+            .unwrap()
+            .with_type3_shape_glyphs(true)
+    }
+
+    fn draw(page: &mut Page, font: Font, text: &str) {
+        let mut surface = page.surface();
+        surface.draw_text(
+            Point::from_xy(0.0, 50.0),
+            font,
+            16.0,
+            text,
+            false,
+            TextDirection::Auto,
+        );
+    }
+
+    #[snapshot(settings_1)]
+    fn font_type3_shape_glyphs_ttf(page: &mut Page) {
+        draw(page, shape_font(&NOTO_SANS), "A line of text.");
+    }
+
+    #[snapshot(settings_1)]
+    fn font_type3_shape_glyphs_cff(page: &mut Page) {
+        draw(page, shape_font(&LATIN_MODERN_ROMAN), "A line of text.");
+    }
+
+    // The same font data can be used as a CID font and as a Type 3 font
+    // in the same document.
+    #[snapshot(settings_1)]
+    fn font_type3_shape_glyphs_on_and_off(page: &mut Page) {
+        let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+        assert!(!font.type3_shape_glyphs());
+        let shape_font = font.with_type3_shape_glyphs(true);
+        assert!(shape_font.type3_shape_glyphs());
+        assert_ne!(font, shape_font);
+        assert_eq!(font, shape_font.with_type3_shape_glyphs(false));
+
+        let mut surface = page.surface();
+        for (y, font) in [(30.0, font), (60.0, shape_font)] {
+            surface.draw_text(
+                Point::from_xy(0.0, y),
+                font,
+                16.0,
+                "Hi!",
+                false,
+                TextDirection::Auto,
+            );
+        }
+    }
+
+    // Shape glyphs are painted with the active fill, so the same glyph is only
+    // written once, regardless of the paint. The stroke is drawn as paths, since
+    // the text rendering mode has no effect on Type 3 fonts.
+    #[snapshot(settings_1)]
+    fn font_type3_shape_glyphs_fill_and_stroke(page: &mut Page) {
+        let font = shape_font(&NOTO_SANS);
+        let mut surface = page.surface();
+        let draw = |surface: &mut krilla::surface::Surface, y: f32| {
+            surface.draw_text(
+                Point::from_xy(0.0, y),
+                font.clone(),
+                16.0,
+                "Hi",
+                false,
+                TextDirection::Auto,
+            );
+        };
+
+        // Fill only, default paint.
+        draw(&mut surface, 20.0);
+
+        // Fill only, solid color.
+        surface.set_fill(Some(red_fill(1.0)));
+        draw(&mut surface, 40.0);
+
+        // Fill only, gradient.
+        surface.set_fill(Some(krilla::paint::Fill {
+            paint: LinearGradient {
+                x1: 0.0,
+                y1: 0.0,
+                x2: 20.0,
+                y2: 0.0,
+                transform: Default::default(),
+                spread_method: SpreadMethod::Pad,
+                stops: stops_with_2_solid_1(),
+                anti_alias: false,
+            }
+            .into(),
+            ..Default::default()
+        }));
+        draw(&mut surface, 60.0);
+
+        // Fill and stroke.
+        surface.set_fill(Some(blue_fill(1.0)));
+        surface.set_stroke(Some(blue_stroke(1.0)));
+        draw(&mut surface, 80.0);
+
+        // Stroke only.
+        surface.set_fill(None);
+        draw(&mut surface, 100.0);
+    }
+
+    #[snapshot(settings_1)]
+    fn font_type3_shape_glyphs_variable(page: &mut Page) {
+        let font = Font::new_variable(NOTO_SANS_VAR.clone(), 0, &[(Tag::new(b"wght"), 900.0)])
+            .unwrap()
+            .with_type3_shape_glyphs(true);
+        draw(page, font, "Hi");
+    }
+
+    // Color glyphs are not affected and share the Type 3 font with the shape glyphs.
+    // A glyph without an outline (here `.notdef`) gets an empty glyph procedure.
+    #[snapshot(settings_1)]
+    fn font_type3_shape_glyphs_with_color_glyphs(page: &mut Page) {
+        draw(page, shape_font(&TWITTER_COLOR_EMOJI), "H😄");
+    }
+
+    #[test]
+    fn font_type3_shape_glyphs_more_than_256_glyphs() {
+        let count_fonts = |font: Font| {
+            let mut document = Document::new_with(settings_1());
+            let mut page = document.start_page();
+            let mut surface = page.surface();
+
+            let glyphs = (1..=300)
+                .map(|n| KrillaGlyph::new(GlyphId::new(n), 0.5, 0.0, 0.0, 0.0, 0..1, None))
+                .collect::<Vec<_>>();
+            for row in glyphs.chunks(30) {
+                surface.draw_glyphs(
+                    Point::from_xy(0.0, 50.0),
+                    row,
+                    font.clone(),
+                    "A",
+                    10.0,
+                    false,
+                );
+            }
+
+            surface.finish();
+            page.finish();
+            let pdf = document.finish().unwrap();
+            let pdf = String::from_utf8_lossy(&pdf);
+
+            (
+                pdf.matches("/Subtype /Type3").count(),
+                pdf.matches("/Subtype /Type0").count(),
+                pdf.matches(" d1\n").count(),
+            )
+        };
+
+        let font = Font::new(NOTO_SANS.clone(), 0).unwrap();
+        assert_eq!(count_fonts(font.clone()), (0, 1, 0));
+        // 256 glyphs in the first font, 44 in the second one.
+        assert_eq!(count_fonts(font.with_type3_shape_glyphs(true)), (2, 0, 300));
+    }
+}

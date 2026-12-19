@@ -1,0 +1,652 @@
+%PDF-1.4
+%€€€€
+
+1 0 obj
+<<
+  /Type /Pages
+  /Count 1
+  /Kids [8 0 R]
+>>
+endobj
+
+2 0 obj
+<<
+  /Type /OutputIntent
+  /DestOutputProfile 21 0 R
+  /S /GTS_PDFA1
+  /OutputConditionIdentifier (Custom)
+  /OutputCondition (sRGB)
+  /RegistryName ()
+  /Info (sRGB v2.1)
+>>
+endobj
+
+3 0 obj
+[2 0 R]
+endobj
+
+4 0 obj
+[/ICCBased 21 0 R]
+endobj
+
+5 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+  /ColorSpace <<
+    /c0 4 0 R
+  >>
+  /Font <<
+    /f0 7 0 R
+  >>
+>>
+endobj
+
+6 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+>>
+endobj
+
+7 0 obj
+<<
+  /Type /Font
+  /Subtype /Type3
+  /Resources 6 0 R
+  /Name /NotoSans-Regular
+  /FontBBox [0 -240 560 760]
+  /ToUnicode 19 0 R
+  /FontMatrix [0.001 0 0 0.001 0 0]
+  /FirstChar 0
+  /LastChar 9
+  /Widths [549 618 561 615 564 260 615 258 510 479]
+  /CharProcs <<
+    /g0 9 0 R
+    /g1 10 0 R
+    /g2 11 0 R
+    /g3 12 0 R
+    /g4 13 0 R
+    /g5 14 0 R
+    /g6 15 0 R
+    /g7 16 0 R
+    /g8 17 0 R
+    /g9 18 0 R
+  >>
+  /Encoding <<
+    /Type /Encoding
+    /Differences [0 /g0 /g1 /g2 /g3 /g4 /g5 /g6 /g7 /g8 /g9]
+  >>
+>>
+endobj
+
+8 0 obj
+<<
+  /Type /Page
+  /Resources 5 0 R
+  /MediaBox [0 0 200 200]
+  /Parent 1 0 R
+  /Contents 20 0 R
+>>
+endobj
+
+9 0 obj
+<<
+  /Length 1156
+>>
+stream
+549 0 51 -10 502 724 d1
+502 191 m
+502 127.666664 479 78.333336 433 43 c
+387 7.6666665 325 -10 247 -10 c
+207 -10 170 -7 136 -1 c
+102 5 73.666664 13.333333 51 24 c
+51 110 l
+75 99.333336 104.833336 89.666664 140.5 81 c
+176.16667 72.333336 213 68 251 68 c
+304.33334 68 344.5 78.333336 371.5 99 c
+398.5 119.666664 412 147.66667 412 183 c
+412 206.33333 407 226 397 242 c
+387 258 369.83334 272.83334 345.5 286.5 c
+321.16666 300.16666 287.33334 314.66666 244 330 c
+183.33333 352 137.5 379 106.5 411 c
+75.5 443 60 486.66666 60 542 c
+60 580 69.666664 612.5 89 639.5 c
+108.333336 666.5 135.16667 687.3333 169.5 702 c
+203.83333 716.6667 243.33333 724 288 724 c
+327.33334 724 363.33334 720.3333 396 713 c
+428.66666 705.6667 458.33334 696 485 684 c
+457 607 l
+432.33334 617.6667 405.5 626.6667 376.5 634 c
+347.5 641.3333 317.33334 645 286 645 c
+241.33333 645 207.66667 635.5 185 616.5 c
+162.33333 597.5 151 572.3333 151 541 c
+151 517 156 497 166 481 c
+176 465 192.33333 450.66666 215 438 c
+237.66667 425.33334 268.33334 411.66666 307 397 c
+349 381.66666 384.5 365.16666 413.5 347.5 c
+442.5 329.83334 464.5 308.66666 479.5 284 c
+494.5 259.33334 502 228.33333 502 191 c
+h
+f
+endstream
+endobj
+
+10 0 obj
+<<
+  /Length 426
+>>
+stream
+618 0 85 0 537 760 d1
+173 537 m
+173 510.33334 171.33333 485.33334 168 462 c
+174 462 l
+191.33333 489.33334 214.83333 510 244.5 524 c
+274.16666 538 306.33334 545 341 545 c
+406.33334 545 455.33334 529.5 488 498.5 c
+520.6667 467.5 537 417.66666 537 349 c
+537 0 l
+450 0 l
+450 343 l
+450 429 410 472 330 472 c
+270 472 228.83333 455.16666 206.5 421.5 c
+184.16667 387.83334 173 339.66666 173 277 c
+173 0 l
+85 0 l
+85 760 l
+173 760 l
+h
+f
+endstream
+endobj
+
+11 0 obj
+<<
+  /Length 904
+>>
+stream
+561 0 46 -10 480 545 d1
+288 545 m
+353.33334 545 401.66666 530.6667 433 502 c
+464.33334 473.33334 480 427.66666 480 365 c
+480 0 l
+416 0 l
+399 76 l
+395 76 l
+371.66666 46.666668 347.16666 25 321.5 11 c
+295.83334 -3 260.33334 -10 215 -10 c
+166.33333 -10 126 2.8333333 94 28.5 c
+62 54.166668 46 94.333336 46 149 c
+46 202.33333 67 243.5 109 272.5 c
+151 301.5 215.66667 317.33334 303 320 c
+394 323 l
+394 355 l
+394 399.66666 384.33334 430.66666 365 448 c
+345.66666 465.33334 318.33334 474 283 474 c
+255 474 228.33333 469.83334 203 461.5 c
+177.66667 453.16666 154 443.66666 132 433 c
+105 499 l
+128.33333 511.66666 156 522.5 188 531.5 c
+220 540.5 253.33333 545 288 545 c
+h
+314 259 m
+247.33333 256.33334 201.16667 245.66667 175.5 227 c
+149.83333 208.33333 137 182 137 148 c
+137 118 146.16667 96 164.5 82 c
+182.83333 68 206.33333 61 235 61 c
+280.33334 61 318 73.5 348 98.5 c
+378 123.5 393 162 393 214 c
+393 262 l
+h
+f
+endstream
+endobj
+
+12 0 obj
+<<
+  /Length 913
+>>
+stream
+615 0 85 -240 560 546 d1
+340 546 m
+406 546 459.16666 523 499.5 477 c
+539.8333 431 560 361.66666 560 269 c
+560 177.66667 539.8333 108.333336 499.5 61 c
+459.16666 13.666667 405.66666 -10 339 -10 c
+297.66666 -10 263.5 -2.1666667 236.5 13.5 c
+209.5 29.166666 188.33333 47.333332 173 68 c
+167 68 l
+168.33333 56.666668 169.66667 42.333332 171 25 c
+172.33333 7.6666665 173 -7.3333335 173 -20 c
+173 -240 l
+85 -240 l
+85 536 l
+157 536 l
+169 463 l
+173 463 l
+189 486.33334 210 506 236 522 c
+262 538 296.66666 546 340 546 c
+h
+324 472 m
+269.33334 472 230.83333 456.66666 208.5 426 c
+186.16667 395.33334 174.33333 348.66666 173 286 c
+173 269 l
+173 203 183.83333 152.16667 205.5 116.5 c
+227.16667 80.833336 267.33334 63 326 63 c
+358.66666 63 385.5 72 406.5 90 c
+427.5 108 443.16666 132.5 453.5 163.5 c
+463.83334 194.5 469 230 469 270 c
+469 331.33334 457.16666 380.33334 433.5 417 c
+409.83334 453.66666 373.33334 472 324 472 c
+h
+f
+endstream
+endobj
+
+13 0 obj
+<<
+  /Length 895
+>>
+stream
+564 0 55 -10 513 546 d1
+292 546 m
+338 546 377.5 536 410.5 516 c
+443.5 496 468.83334 467.83334 486.5 431.5 c
+504.16666 395.16666 513 352.66666 513 304 c
+513 251 l
+146 251 l
+147.33333 190.33333 162.83333 144.16667 192.5 112.5 c
+222.16667 80.833336 263.66666 65 317 65 c
+351 65 381.16666 68.166664 407.5 74.5 c
+433.83334 80.833336 461 90 489 102 c
+489 25 l
+461.66666 13 434.66666 4.1666665 408 -1.5 c
+381.33334 -7.1666665 349.66666 -10 313 -10 c
+262.33334 -10 217.5 0.33333334 178.5 21 c
+139.5 41.666668 109.166664 72.5 87.5 113.5 c
+65.833336 154.5 55 204.66667 55 264 c
+55 322.66666 64.833336 373 84.5 415 c
+104.166664 457 131.83333 489.33334 167.5 512 c
+203.16667 534.6667 244.66667 546 292 546 c
+h
+291 474 m
+249 474 215.83333 460.5 191.5 433.5 c
+167.16667 406.5 152.66667 369 148 321 c
+421 321 l
+420.33334 366.33334 409.66666 403.16666 389 431.5 c
+368.33334 459.83334 335.66666 474 291 474 c
+h
+f
+endstream
+endobj
+
+14 0 obj
+<<
+  /Length 16
+>>
+stream
+260 0 0 0 0 0 d1
+endstream
+endobj
+
+15 0 obj
+<<
+  /Length 1037
+>>
+stream
+615 0 55 -240 530 546 d1
+275 546 m
+310.33334 546 342.16666 539.3333 370.5 526 c
+398.83334 512.6667 423 492.33334 443 465 c
+448 465 l
+460 536 l
+530 536 l
+530 -9 l
+530 -85.666664 510.5 -143.33333 471.5 -182 c
+432.5 -220.66667 372 -240 290 -240 c
+211.33333 -240 147 -228.66667 97 -206 c
+97 -125 l
+149.66667 -153 215.66667 -167 295 -167 c
+341 -167 377.16666 -153.5 403.5 -126.5 c
+429.83334 -99.5 443 -62.666668 443 -16 c
+443 5 l
+443 13 443.33334 24.5 444 39.5 c
+444.66666 54.5 445.33334 65 446 71 c
+442 71 l
+406 17 350.66666 -10 276 -10 c
+206.66667 -10 152.5 14.333333 113.5 63 c
+74.5 111.666664 55 179.66667 55 267 c
+55 352.33334 74.5 420.16666 113.5 470.5 c
+152.5 520.8333 206.33333 546 275 546 c
+h
+287 472 m
+242.33333 472 207.66667 454.16666 183 418.5 c
+158.33333 382.83334 146 332 146 266 c
+146 200 158.16667 149.5 182.5 114.5 c
+206.83333 79.5 242.33333 62 289 62 c
+343 62 382.33334 76.5 407 105.5 c
+431.66666 134.5 444 181.33333 444 246 c
+444 267 l
+444 340.33334 431.33334 392.83334 406 424.5 c
+380.66666 456.16666 341 472 287 472 c
+h
+f
+endstream
+endobj
+
+16 0 obj
+<<
+  /Length 59
+>>
+stream
+258 0 85 0 173 760 d1
+173 0 m
+85 0 l
+85 760 l
+173 760 l
+h
+f
+endstream
+endobj
+
+17 0 obj
+<<
+  /Length 625
+>>
+stream
+510 0 1 -240 510 536 d1
+1 536 m
+95 536 l
+211 231 l
+221 204.33333 230 178.83333 238 154.5 c
+246 130.16667 252 107 256 85 c
+260 85 l
+264 101.666664 270.33334 123.5 279 150.5 c
+287.66666 177.5 296.66666 204.66667 306 232 c
+415 536 l
+510 536 l
+279 -74 l
+260.33334 -124.666664 236.16667 -165 206.5 -195 c
+176.83333 -225 136 -240 84 -240 c
+68 -240 54 -239.16667 42 -237.5 c
+30 -235.83333 19.666666 -234 11 -232 c
+11 -162 l
+18.333334 -163.33333 27.166666 -164.66667 37.5 -166 c
+47.833332 -167.33333 58.666668 -168 70 -168 c
+100.666664 -168 125.5 -159.33333 144.5 -142 c
+163.5 -124.666664 178.33333 -101.666664 189 -73 c
+217 -2 l
+h
+f
+endstream
+endobj
+
+18 0 obj
+<<
+  /Length 1232
+>>
+stream
+479 0 51 -10 434 546 d1
+434 148 m
+434 96 414.66666 56.666668 376 30 c
+337.33334 3.3333333 285.33334 -10 220 -10 c
+182.66667 -10 150.5 -7 123.5 -1 c
+96.5 5 72.666664 13.333333 52 24 c
+52 104 l
+73.333336 93.333336 99.166664 83.5 129.5 74.5 c
+159.83333 65.5 190.66667 61 222 61 c
+266.66666 61 299 68.166664 319 82.5 c
+339 96.833336 349 116 349 140 c
+349 153.33333 345.33334 165.33333 338 176 c
+330.66666 186.66667 317.5 197.33333 298.5 208 c
+279.5 218.66667 252.33333 230.66667 217 244 c
+182.33333 257.33334 152.66667 270.66666 128 284 c
+103.333336 297.33334 84.333336 313.33334 71 332 c
+57.666668 350.66666 51 374.66666 51 404 c
+51 449.33334 69.5 484.33334 106.5 509 c
+143.5 533.6667 192 546 252 546 c
+284.66666 546 315.16666 542.8333 343.5 536.5 c
+371.83334 530.1667 398.33334 521.3333 423 510 c
+393 440 l
+370.33334 449.33334 346.66666 457.33334 322 464 c
+297.33334 470.66666 272 474 246 474 c
+210 474 182.5 468.16666 163.5 456.5 c
+144.5 444.83334 135 429 135 409 c
+135 394.33334 139.33333 381.83334 148 371.5 c
+156.66667 361.16666 171.16667 351.16666 191.5 341.5 c
+211.83333 331.83334 239 320.33334 273 307 c
+307 294.33334 336 281.33334 360 268 c
+384 254.66667 402.33334 238.5 415 219.5 c
+427.66666 200.5 434 176.66667 434 148 c
+h
+f
+endstream
+endobj
+
+19 0 obj
+<<
+  /Length 722
+  /Type /CMap
+  /WMode 0
+>>
+stream
+%!PS-Adobe-3.0 Resource-CMap
+%%DocumentNeededResources: procset CIDInit
+%%IncludeResource: procset CIDInit
+%%BeginResource: CMap Custom
+%%Title: (Custom Adobe Identity 0)
+%%Version: 1
+%%EndComments
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo 3 dict dup begin
+    /Registry (Adobe) def
+    /Ordering (Identity) def
+    /Supplement 0 def
+end def
+/CMapName /Custom def
+/CMapVersion 1 def
+/CMapType 0 def
+/WMode 0 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+10 beginbfchar
+<00> <0053>
+<01> <0068>
+<02> <0061>
+<03> <0070>
+<04> <0065>
+<05> <0020>
+<06> <0067>
+<07> <006C>
+<08> <0079>
+<09> <0073>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+%%EndResource
+%%EOF
+endstream
+endobj
+
+20 0 obj
+<<
+  /Length 129
+>>
+stream
+q
+1 0 0 -1 0 200 cm
+/c0 cs
+1 0 0 scn
+BT
+0 Tr
+/f0 20 Tf
+1 0 0 -1 0 100 Tm
+[(\000\001\002\003\004\005\006\007\b\003\001\t)] TJ
+ET
+Q
+endstream
+endobj
+
+21 0 obj
+<<
+  /Length 1296
+  /N 3
+  /Range [0 1 0 1 0 1]
+  /Filter [/ASCIIHexDecode /FlateDecode]
+>>
+stream
+789C7D907B48530114C6CFDDDD9CD335E7A365396D5BABC4474F33E9A1A639CB47B839
+2B4DB479951939DD76AF696448A1E156B2C2126B9561A699612A614465494B5384A298
+D4049BF5C720B0468B85E0A37B9DB0F54F1F1CBE1F1F07CE0380662DC354388D0BA02A
+27B4B2D424C1D1DC3C01F32BA010042CE040A802C3D599D9123990C21555384668CBE0
+1F392700A1FC6374A9A2BCB8A93FA68BD32BD2B7CCDF787457A933C2FFC52A2EC131D2
+ED6415626A2D0180B0496657116A8A83490ED2924B911C45B1D2C5891417B958BED423
+9725935C4A56B5D2838B3C78791625064E1EEBB90851524D509E9CBC05A81FB852877C
+E9368437EACE2AEE00C4FD02400DEEACA819E0890E20D8E2CEC4649F5F3DC08009ABD4
+9E5A1E3340161FE2400E6AB804F7C104D30820224482A8906BC81062A7096839B48B34
+138AA009E8797498CEA1E7D23BE9B38C0C463B63C12BDF6B902964EA99BFBD316F33EB
+20EBB54F82CF4BDF24DF51B69C3DBD82E0B0386D7E897E566EBD7FB4BF25401F181FE8
+0CEA5FA9E1C5F2E6578D055F5F5DBE461222E2A37C5BE8FBB0176B7B04EDC2DBA29BEB
+5AC5F7D6F76D78B5D11C3E13E1131919258DAED9F460F3D456DE36D9F6AB319F63C53B
+F1B8E15D82DD357BBEC4A724F4EE132635EFE7A61852030E18D3C2D39F654A0FFDC832
+C876645B732E1F49C985BCC1FCBA828CE3218A9FD848498752774273B25025AD48D348
+F0B44A6955C169CD9986B31DB56FCFD9EBC22E6435E8F46F1A5906E995D62647737A4B
+B79173ABBAD5D676AC7DA2F370D7E44365CF9F3EC3E38881F1A7C473E1A079A8D19431
+C21DB58C77BFABFD906FDEFB493C193045B72E7C9BB321DFD9337C7B8C23CB89CF1AE7
+C61617FF02C1B1D707
+endstream
+endobj
+
+23 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+  /Metadata 22 0 R
+  /OutputIntents 3 0 R
+>>
+endobj
+
+22 0 obj
+<<
+  /Length 4098
+  /Type /Metadata
+  /Subtype /XML
+>>
+stream
+<?xpacket begin="ï»¿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer">
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:Description rdf:about=""
+      xmlns:dc="http://purl.org/dc/elements/1.1/"
+      xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+      xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"
+      xmlns:pdf="http://ns.adobe.com/pdf/1.3/"
+      xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"
+      xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/"
+      xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#"
+      xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">
+      <pdfaExtension:schemas>
+        <rdf:Bag>
+          <rdf:li rdf:parseType="Resource">
+            <pdfaSchema:schema>XMP Media Management schema</pdfaSchema:schema>
+            <pdfaSchema:namespaceURI>http://ns.adobe.com/xap/1.0/mm/</pdfaSchema:namespaceURI>
+            <pdfaSchema:prefix>xmpMM</pdfaSchema:prefix>
+            <pdfaSchema:property>
+              <rdf:Seq>
+                <rdf:li rdf:parseType="Resource">
+                  <pdfaProperty:category>internal</pdfaProperty:category>
+                  <pdfaProperty:description>UUID based identifier for specific incarnation of a document</pdfaProperty:description>
+                  <pdfaProperty:name>InstanceID</pdfaProperty:name>
+                  <pdfaProperty:valueType>Text</pdfaProperty:valueType>
+                </rdf:li>
+              </rdf:Seq>
+            </pdfaSchema:property>
+          </rdf:li>
+          <rdf:li rdf:parseType="Resource">
+            <pdfaSchema:schema>Adobe PDF schema</pdfaSchema:schema>
+            <pdfaSchema:namespaceURI>http://ns.adobe.com/pdf/1.3/</pdfaSchema:namespaceURI>
+            <pdfaSchema:prefix>pdf</pdfaSchema:prefix>
+            <pdfaSchema:property>
+              <rdf:Seq>
+                <rdf:li rdf:parseType="Resource">
+                  <pdfaProperty:category>external</pdfaProperty:category>
+                  <pdfaProperty:description>Keywords associated with the document</pdfaProperty:description>
+                  <pdfaProperty:name>Keywords</pdfaProperty:name>
+                  <pdfaProperty:valueType>Text</pdfaProperty:valueType>
+                </rdf:li>
+                <rdf:li rdf:parseType="Resource">
+                  <pdfaProperty:category>internal</pdfaProperty:category>
+                  <pdfaProperty:description>Version of the PDF specification to which the document conforms</pdfaProperty:description>
+                  <pdfaProperty:name>PDFVersion</pdfaProperty:name>
+                  <pdfaProperty:valueType>Text</pdfaProperty:valueType>
+                </rdf:li>
+                <rdf:li rdf:parseType="Resource">
+                  <pdfaProperty:category>internal</pdfaProperty:category>
+                  <pdfaProperty:description>Name of the application that created the PDF document</pdfaProperty:description>
+                  <pdfaProperty:name>Producer</pdfaProperty:name>
+                  <pdfaProperty:valueType>Text</pdfaProperty:valueType>
+                </rdf:li>
+                <rdf:li rdf:parseType="Resource">
+                  <pdfaProperty:category>internal</pdfaProperty:category>
+                  <pdfaProperty:description>Whether the document has been trapped</pdfaProperty:description>
+                  <pdfaProperty:name>Trapped</pdfaProperty:name>
+                  <pdfaProperty:valueType>Text</pdfaProperty:valueType>
+                </rdf:li>
+              </rdf:Seq>
+            </pdfaSchema:property>
+          </rdf:li>
+        </rdf:Bag>
+      </pdfaExtension:schemas>
+      <pdfaid:part>1</pdfaid:part>
+      <pdfaid:conformance>B</pdfaid:conformance>
+      <xmpTPg:NPages>1</xmpTPg:NPages>
+      <dc:format>application/pdf</dc:format>
+      <xmpMM:InstanceID>J7m1aBPsstsPB4EQ+582aA==</xmpMM:InstanceID>
+      <xmpMM:DocumentID>J7m1aBPsstsPB4EQ+582aA==</xmpMM:DocumentID>
+      <xmpMM:RenditionClass>proof</xmpMM:RenditionClass>
+      <pdf:PDFVersion>1.4</pdf:PDFVersion>
+    </rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="r"?>
+endstream
+endobj
+
+xref
+0 24
+0000000000 65535 f
+0000000016 00000 n
+0000000080 00000 n
+0000000271 00000 n
+0000000295 00000 n
+0000000330 00000 n
+0000000458 00000 n
+0000000520 00000 n
+0000001056 00000 n
+0000001172 00000 n
+0000002383 00000 n
+0000002864 00000 n
+0000003823 00000 n
+0000004791 00000 n
+0000005741 00000 n
+0000005811 00000 n
+0000006904 00000 n
+0000007017 00000 n
+0000007697 00000 n
+0000008985 00000 n
+0000009787 00000 n
+0000009971 00000 n
+0000011491 00000 n
+0000011394 00000 n
+trailer
+<<
+  /Size 24
+  /Root 23 0 R
+  /ID [(J7m1aBPsstsPB4EQ+582aA==) (J7m1aBPsstsPB4EQ+582aA==)]
+>>
+startxref
+15679
+%%EOF

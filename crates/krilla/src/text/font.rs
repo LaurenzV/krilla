@@ -126,10 +126,58 @@ impl Font {
         let font_ref = FontRef::from_index(data.as_ref(), index).ok()?;
         let font_info = FontInfo::new(&font_ref, variation_coords)?;
 
-        Font::new_with_info(data.clone(), Arc::new(font_info))
+        Font::new_with_info(data.clone(), Arc::new(font_info), false)
     }
 
-    pub(crate) fn new_with_info(data: Data, font_info: Arc<FontInfo>) -> Option<Self> {
+    /// Return a font that writes its outline glyphs as Type 3 shape glyphs
+    /// if `shape_glyphs` is `true`, instead of embedding them in a CID font
+    /// (the default).
+    ///
+    /// A shape glyph is a glyph procedure that only holds the outline of the
+    /// glyph and has no color of its own. It is filled with the fill that is
+    /// active when the text is drawn, so solid colors, color spaces and
+    /// patterns apply in the same way as for any other text. Glyph widths,
+    /// the `/ToUnicode` map and therefore text extraction are the same as
+    /// for a CID font. Color glyphs (`COLR`, `SVG` and bitmap glyphs) are not
+    /// affected by this setting.
+    ///
+    /// This is useful if you need the font program itself to stay out of the
+    /// PDF, or if you want to match the output of producers that write some
+    /// fonts (for example instances of variable fonts) in this way. However,
+    /// it comes at a cost: the glyphs are not hinted, file sizes are larger,
+    /// and support for Type 3 fonts is worse in some PDF viewers. In
+    /// particular, shape glyphs filled with a gradient or pattern are not
+    /// rendered correctly everywhere. So only use this if you have a good
+    /// reason to.
+    ///
+    /// In PDF, the text rendering mode has no effect on Type 3 fonts. Because
+    /// of this, the stroke of such text is drawn as paths on top of the
+    /// filled text, and text that only has a stroke is drawn as paths
+    /// altogether, meaning that it will not be selectable.
+    ///
+    /// The returned font is distinct from `self`: the same font data can be
+    /// used both ways in the same document.
+    pub fn with_type3_shape_glyphs(&self, shape_glyphs: bool) -> Self {
+        if self.type3_shape_glyphs() == shape_glyphs {
+            return self.clone();
+        }
+
+        // The font has been loaded successfully before with the same data,
+        // index and location, so this cannot fail.
+        Font::new_with_info(self.font_data(), self.font_info(), shape_glyphs).unwrap()
+    }
+
+    /// Whether the outline glyphs of this font are written as Type 3 shape
+    /// glyphs. See [`Font::with_type3_shape_glyphs`].
+    pub fn type3_shape_glyphs(&self) -> bool {
+        self.0.type3_shape_glyphs
+    }
+
+    pub(crate) fn new_with_info(
+        data: Data,
+        font_info: Arc<FontInfo>,
+        type3_shape_glyphs: bool,
+    ) -> Option<Self> {
         #[cfg(feature = "simple-text")]
         let shaping_font = harfrust::Font::new(data.0.clone(), font_info.index)?
             .instance_builder()
@@ -163,6 +211,7 @@ impl Font {
             font_data: data,
             font_ref_yoke,
             font_info,
+            type3_shape_glyphs,
             #[cfg(feature = "simple-text")]
             shaping_font,
         }))))
@@ -412,6 +461,10 @@ pub(crate) struct FontInfo {
 
 struct Repr {
     font_info: Arc<FontInfo>,
+    // Whether outline glyphs should be written as Type 3 shape glyphs. This is not a
+    // property of the font data, but it is part of the identity of the font, so that
+    // the same data can be used with and without it in the same document.
+    type3_shape_glyphs: bool,
     font_data: Data,
     font_ref_yoke: Yoke<FontRefYoke<'static>, Box<YokeData>>,
     #[cfg(feature = "simple-text")]
@@ -426,6 +479,7 @@ impl Hash for Repr {
         // However, the odds of the checksum AND all font metrics (including font name) being the same
         // with the font being different is diminishingly low.
         self.font_info.hash(state);
+        self.type3_shape_glyphs.hash(state);
     }
 }
 

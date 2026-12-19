@@ -36,7 +36,7 @@ use crate::serialize::SerializeContext;
 use crate::stream::{Stream, StreamBuilder};
 use crate::tagging::ArtifactType;
 use crate::text::Font;
-use crate::text::{draw_glyph, Glyph, Palette};
+use crate::text::{draw_glyph, outline, should_outline, Glyph, GlyphId, Palette};
 #[cfg(feature = "simple-text")]
 use crate::text::{shape::naive_shape, TextDirection};
 
@@ -311,6 +311,50 @@ impl<'a> Surface<'a> {
         font: Font,
         font_size: f32,
     ) {
+        self.for_each_glyph(
+            glyphs,
+            start,
+            &font,
+            font_size,
+            |surface, glyph, transform| {
+                draw_glyph(font.clone(), context_color, glyph, transform, surface);
+            },
+        );
+    }
+
+    /// Stroke the outline glyphs as paths, without filling them. Color glyphs are skipped.
+    fn stroke_outline_glyphs(
+        &mut self,
+        glyphs: &[impl Glyph],
+        start: Point,
+        font: Font,
+        font_size: f32,
+    ) {
+        let fill = self.fill.take();
+        self.for_each_glyph(
+            glyphs,
+            start,
+            &font,
+            font_size,
+            |surface, glyph, transform| {
+                if should_outline(&font, glyph) {
+                    outline::draw_glyph(font.clone(), glyph, transform, surface);
+                }
+            },
+        );
+        self.fill = fill;
+    }
+
+    /// Call the function for each glyph with the transform that places the glyph
+    /// on the surface.
+    fn for_each_glyph(
+        &mut self,
+        glyphs: &[impl Glyph],
+        start: Point,
+        font: &Font,
+        font_size: f32,
+        mut f: impl FnMut(&mut Self, GlyphId, Transform),
+    ) {
         let (mut cur_x, mut cur_y) = (start.x, start.y);
 
         for glyph in glyphs {
@@ -322,13 +366,7 @@ impl<'a> Surface<'a> {
                 font_size / font.units_per_em(),
                 -font_size / font.units_per_em(),
             ));
-            draw_glyph(
-                font.clone(),
-                context_color,
-                glyph.glyph_id(),
-                Transform::from_tsp(base_transform),
-                self,
-            );
+            f(self, glyph.glyph_id(), Transform::from_tsp(base_transform));
 
             cur_x += glyph.x_advance(font_size);
             cur_y -= glyph.y_advance(font_size);
@@ -356,6 +394,29 @@ impl<'a> Surface<'a> {
         let context_color = self.context_color();
         if outlined {
             self.outline_glyphs(glyphs, context_color, start, font, font_size);
+        } else if font.type3_shape_glyphs() && self.stroke.is_some() {
+            // The text rendering mode has no effect on Type 3 fonts, so shape glyphs
+            // can only be filled when they are shown as text. This is why we draw the
+            // stroke as paths instead.
+            if let Some(f) = self.fill.as_ref() {
+                self.bd.get_mut().draw_glyphs(
+                    start,
+                    self.sc,
+                    self.chunk_container,
+                    Some(f),
+                    None,
+                    context_color,
+                    self.font_palette.as_ref(),
+                    glyphs,
+                    font.clone(),
+                    text,
+                    font_size,
+                );
+                self.stroke_outline_glyphs(glyphs, start, font, font_size);
+            } else {
+                // There is nothing that we could show as text.
+                self.outline_glyphs(glyphs, context_color, start, font, font_size);
+            }
         } else {
             match (self.fill.as_ref(), self.stroke.as_ref()) {
                 (Some(f), Some(s)) => {
