@@ -5,17 +5,17 @@
 <<
   /Type /Pages
   /Count 1
-  /Kids [14 0 R]
+  /Kids [13 0 R]
 >>
 endobj
 
 2 0 obj
 <<
   /Type /StructTreeRoot
-  /Namespaces [3 0 R 4 0 R]
-  /K [9 0 R]
+  /Namespaces [3 0 R]
+  /K [8 0 R]
   /ParentTree <<
-    /Nums [0 5 0 R]
+    /Nums [0 4 0 R]
   >>
   /ParentTreeNextKey 1
 >>
@@ -29,82 +29,71 @@ endobj
 endobj
 
 4 0 obj
-<<
-  /Type /Namespace
-  /NS (https://github.com/LaurenzV/krilla)
-  /RoleMapNS <<
-    /Datetime [/Span 3 0 R]
-    /Terms [/Part 3 0 R]
-  >>
->>
+[5 0 R 6 0 R]
 endobj
 
 5 0 obj
-[6 0 R 7 0 R]
+<<
+  /Type /StructElem
+  /S /Strong
+  /NS 3 0 R
+  /P 7 0 R
+  /K [0]
+  /Pg 13 0 R
+>>
 endobj
 
 6 0 obj
 <<
   /Type /StructElem
-  /S /Strong
+  /S /Em
   /NS 3 0 R
-  /P 8 0 R
-  /K [0]
-  /Pg 14 0 R
+  /P 7 0 R
+  /K [1]
+  /Pg 13 0 R
 >>
 endobj
 
 7 0 obj
 <<
   /Type /StructElem
-  /S /Em
+  /S /P
   /NS 3 0 R
   /P 8 0 R
-  /K [1]
-  /Pg 14 0 R
+  /K [5 0 R 6 0 R]
 >>
 endobj
 
 8 0 obj
 <<
   /Type /StructElem
-  /S /P
+  /S /Document
   /NS 3 0 R
-  /P 9 0 R
-  /K [6 0 R 7 0 R]
+  /P 2 0 R
+  /K [7 0 R]
 >>
 endobj
 
 9 0 obj
 <<
-  /Type /StructElem
-  /S /Document
-  /NS 3 0 R
-  /P 2 0 R
-  /K [8 0 R]
+  /Font <<
+    /f0 10 0 R
+  >>
 >>
 endobj
 
 10 0 obj
 <<
-  /Font <<
-    /f0 11 0 R
-  >>
->>
-endobj
-
-11 0 obj
-<<
   /Type /Font
   /Subtype /Type0
   /BaseFont /HABPNH+NotoSans-Regular
   /Encoding /Identity-H
-  /DescendantFonts [12 0 R]
-  /ToUnicode 15 0 R
+  /DescendantFonts [11 0 R]
+  /ToUnicode 14 0 R
 >>
 endobj
 
-12 0 obj
+11 0 obj
 <<
   /Type /Font
   /Subtype /CIDFontType2
@@ -114,14 +103,14 @@ endobj
     /Ordering (Identity)
     /Supplement 0
   >>
-  /FontDescriptor 13 0 R
+  /FontDescriptor 12 0 R
   /DW 0
   /CIDToGIDMap /Identity
   /W [0 0 600 1 1 549 2 2 556 3 3 622 4 4 781 5 5 760 6 6 728 7 7 260 8 8 556 9 9 586 10 10 564 11 11 935 12 12 615 13 13 618 14 14 561 15 15 479 16 16 258 17 17 470 18 18 615 19 19 361 20 20 529]
 >>
 endobj
 
-13 0 obj
+12 0 obj
 <<
   /Type /FontDescriptor
   /FontName /HABPNH+NotoSans-Regular
@@ -132,22 +121,22 @@ endobj
   /Descent -293
   /CapHeight 714
   /StemV 95.4
-  /FontFile2 16 0 R
+  /FontFile2 15 0 R
+>>
+endobj
+
+13 0 obj
+<<
+  /Type /Page
+  /Resources 9 0 R
+  /MediaBox [0 0 595 842]
+  /StructParents 0
+  /Parent 1 0 R
+  /Contents 16 0 R
 >>
 endobj
 
 14 0 obj
-<<
-  /Type /Page
-  /Resources 10 0 R
-  /MediaBox [0 0 595 842]
-  /StructParents 0
-  /Parent 1 0 R
-  /Contents 17 0 R
->>
-endobj
-
-15 0 obj
 <<
   /Length 886
   /Type /CMap
@@ -207,7 +196,7 @@ end
 endstream
 endobj
 
-16 0 obj
+15 0 obj
 <<
   /Length 4239
   /Filter [/ASCIIHexDecode /FlateDecode]
@@ -276,7 +265,7 @@ ED419774C3CB20FAAF87067ECE964E5D559FA3FF02B1106DE1
 endstream
 endobj
 
-17 0 obj
+16 0 obj
 <<
   /Length 405
 >>
@@ -312,7 +301,7 @@ EMC
 endstream
 endobj
 
-19 0 obj
+18 0 obj
 <<
   /Type /Catalog
   /Pages 1 0 R
@@ -325,33 +314,32 @@ endobj
 endobj
 
 xref
-0 20
-0000000018 65535 f
+0 19
+0000000017 65535 f
 0000000016 00000 n
 0000000081 00000 n
-0000000233 00000 n
-0000000306 00000 n
-0000000464 00000 n
-0000000494 00000 n
-0000000594 00000 n
-0000000690 00000 n
-0000000782 00000 n
-0000000875 00000 n
-0000000929 00000 n
-0000001093 00000 n
-0000001537 00000 n
-0000001760 00000 n
-0000001897 00000 n
-0000002863 00000 n
-0000007199 00000 n
+0000000227 00000 n
+0000000300 00000 n
+0000000330 00000 n
+0000000430 00000 n
+0000000526 00000 n
+0000000618 00000 n
+0000000711 00000 n
+0000000764 00000 n
+0000000928 00000 n
+0000001372 00000 n
+0000001595 00000 n
+0000001731 00000 n
+0000002697 00000 n
+0000007033 00000 n
 0000000000 00000 f
-0000007659 00000 n
+0000007493 00000 n
 trailer
 <<
-  /Size 20
-  /Root 19 0 R
-  /ID [(j/EZWCWnGxAf4VBnCE4UKQ==) (j/EZWCWnGxAf4VBnCE4UKQ==)]
+  /Size 19
+  /Root 18 0 R
+  /ID [(SSWrAj+JxkYPmQeEBU7hGQ==) (SSWrAj+JxkYPmQeEBU7hGQ==)]
 >>
 startxref
-7788
+7622
 %%EOF

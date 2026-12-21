@@ -162,8 +162,6 @@ impl Output for TagKind {
             TagKind::Formula(_) => write!(f, "Formula"),
             TagKind::Form(_) => write!(f, "Form"),
             TagKind::NonStruct(_) => write!(f, "NonStruct"),
-            TagKind::Datetime(_) => write!(f, "Datetime"),
-            TagKind::Terms(_) => write!(f, "Terms"),
             TagKind::Title(_) => write!(f, "Title"),
             TagKind::Strong(_) => write!(f, "Strong"),
             TagKind::Em(_) => write!(f, "Em"),

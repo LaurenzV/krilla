@@ -5,17 +5,17 @@
 <<
   /Type /Pages
   /Count 1
-  /Kids [12 0 R]
+  /Kids [11 0 R]
 >>
 endobj
 
 2 0 obj
 <<
   /Type /StructTreeRoot
-  /Namespaces [3 0 R 4 0 R]
-  /K [7 0 R]
+  /Namespaces [3 0 R]
+  /K [6 0 R]
   /ParentTree <<
-    /Nums [0 5 0 R]
+    /Nums [0 4 0 R]
   >>
   /ParentTreeNextKey 1
 >>
@@ -29,61 +29,50 @@ endobj
 endobj
 
 4 0 obj
-<<
-  /Type /Namespace
-  /NS (https://github.com/LaurenzV/krilla)
-  /RoleMapNS <<
-    /Datetime [/Span 3 0 R]
-    /Terms [/Part 3 0 R]
-  >>
->>
+[5 0 R]
 endobj
 
 5 0 obj
-[6 0 R]
+<<
+  /Type /StructElem
+  /S /Title
+  /NS 3 0 R
+  /P 6 0 R
+  /K [0]
+  /Pg 11 0 R
+>>
 endobj
 
 6 0 obj
 <<
   /Type /StructElem
-  /S /Title
+  /S /Document
   /NS 3 0 R
-  /P 7 0 R
-  /K [0]
-  /Pg 12 0 R
+  /P 2 0 R
+  /K [5 0 R]
 >>
 endobj
 
 7 0 obj
 <<
-  /Type /StructElem
-  /S /Document
-  /NS 3 0 R
-  /P 2 0 R
-  /K [6 0 R]
+  /Font <<
+    /f0 8 0 R
+  >>
 >>
 endobj
 
 8 0 obj
 <<
-  /Font <<
-    /f0 9 0 R
-  >>
->>
-endobj
-
-9 0 obj
-<<
   /Type /Font
   /Subtype /Type0
   /BaseFont /VPJASH+NotoSans-Regular
   /Encoding /Identity-H
-  /DescendantFonts [10 0 R]
-  /ToUnicode 13 0 R
+  /DescendantFonts [9 0 R]
+  /ToUnicode 12 0 R
 >>
 endobj
 
-10 0 obj
+9 0 obj
 <<
   /Type /Font
   /Subtype /CIDFontType2
@@ -93,14 +82,14 @@ endobj
     /Ordering (Identity)
     /Supplement 0
   >>
-  /FontDescriptor 11 0 R
+  /FontDescriptor 10 0 R
   /DW 0
   /CIDToGIDMap /Identity
   /W [0 0 600 1 1 639 2 2 260 3 3 361 4 5 258 6 6 564]
 >>
 endobj
 
-11 0 obj
+10 0 obj
 <<
   /Type /FontDescriptor
   /FontName /VPJASH+NotoSans-Regular
@@ -111,22 +100,22 @@ endobj
   /Descent -293
   /CapHeight 714
   /StemV 95.4
-  /FontFile2 14 0 R
+  /FontFile2 13 0 R
+>>
+endobj
+
+11 0 obj
+<<
+  /Type /Page
+  /Resources 7 0 R
+  /MediaBox [0 0 595 842]
+  /StructParents 0
+  /Parent 1 0 R
+  /Contents 14 0 R
 >>
 endobj
 
 12 0 obj
-<<
-  /Type /Page
-  /Resources 8 0 R
-  /MediaBox [0 0 595 842]
-  /StructParents 0
-  /Parent 1 0 R
-  /Contents 15 0 R
->>
-endobj
-
-13 0 obj
 <<
   /Length 689
   /Type /CMap
@@ -172,7 +161,7 @@ end
 endstream
 endobj
 
-14 0 obj
+13 0 obj
 <<
   /Length 2152
   /Filter [/ASCIIHexDecode /FlateDecode]
@@ -212,7 +201,7 @@ AD5BF7ADDFE05F0CCC36C3
 endstream
 endobj
 
-15 0 obj
+14 0 obj
 <<
   /Length 158
 >>
@@ -234,7 +223,7 @@ EMC
 endstream
 endobj
 
-17 0 obj
+16 0 obj
 <<
   /Type /Catalog
   /Pages 1 0 R
@@ -247,31 +236,30 @@ endobj
 endobj
 
 xref
-0 18
-0000000016 65535 f
+0 17
+0000000015 65535 f
 0000000016 00000 n
 0000000081 00000 n
-0000000233 00000 n
-0000000306 00000 n
-0000000464 00000 n
-0000000488 00000 n
-0000000587 00000 n
-0000000680 00000 n
-0000000732 00000 n
-0000000895 00000 n
-0000001197 00000 n
-0000001419 00000 n
-0000001555 00000 n
-0000002324 00000 n
-0000004573 00000 n
+0000000227 00000 n
+0000000300 00000 n
+0000000324 00000 n
+0000000423 00000 n
+0000000516 00000 n
+0000000568 00000 n
+0000000730 00000 n
+0000001031 00000 n
+0000001253 00000 n
+0000001389 00000 n
+0000002158 00000 n
+0000004407 00000 n
 0000000000 00000 f
-0000004786 00000 n
+0000004620 00000 n
 trailer
 <<
-  /Size 18
-  /Root 17 0 R
-  /ID [(tE7FMNqyuKIJJtXBnk1DMg==) (tE7FMNqyuKIJJtXBnk1DMg==)]
+  /Size 17
+  /Root 16 0 R
+  /ID [(riJrnHyqbPesStMpO2jXlQ==) (riJrnHyqbPesStMpO2jXlQ==)]
 >>
 startxref
-4915
+4749
 %%EOF

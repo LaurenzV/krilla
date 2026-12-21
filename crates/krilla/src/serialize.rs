@@ -353,7 +353,6 @@ impl SerializeContext {
         let page_tree_ref = cur_ref.bump();
         let pdf2_ns = Pdf2Namespaces {
             ssn_ref: cur_ref.bump(),
-            krilla_ref: cur_ref.bump(),
         };
 
         let chunk_settings = Settings {
@@ -1004,10 +1003,6 @@ impl SerializeContext {
 
             if self.serialize_settings.pdf_version() < PdfVersion::Pdf20 {
                 let mut role_map = tree.role_map();
-                // Custom structure elements.
-                role_map.insert(Name(b"Datetime"), StructRole::Span);
-                role_map.insert(Name(b"Terms"), StructRole::Part);
-
                 // PDF 2.0 exclusive structure elements.
                 role_map.insert(Name(b"Title"), StructRole::P);
                 role_map.insert(Name(b"Strong"), StructRole::Span);
@@ -1023,20 +1018,6 @@ impl SerializeContext {
                 namespaces.item(self.pdf2_ns.ssn_ref);
                 let mut ns_chunk = self.new_chunk();
                 ns_chunk.namespace(self.pdf2_ns.ssn_ref).pdf_2_ns();
-                sub_chunks.push(ns_chunk);
-
-                // Custom krilla namspace
-                namespaces.item(self.pdf2_ns.krilla_ref);
-                let mut ns_chunk = self.new_chunk();
-                let mut ns = ns_chunk.namespace(self.pdf2_ns.krilla_ref);
-                ns.ns(TextStr("https://github.com/LaurenzV/krilla"));
-
-                // Custom structure elements.
-                ns.role_map_ns()
-                    .to_pdf_2_0(Name(b"Datetime"), StructRole2::Span, self.pdf2_ns.ssn_ref)
-                    .to_pdf_2_0(Name(b"Terms"), StructRole2::Part, self.pdf2_ns.ssn_ref);
-
-                ns.finish();
                 sub_chunks.push(ns_chunk);
             }
             tree.children().item(document_ref);
@@ -1205,8 +1186,6 @@ impl<T> DerefMut for MaybeTaken<T> {
 pub(crate) struct Pdf2Namespaces {
     /// The ref of the PDF 2.0 standard structure namspace (`https://www.iso.org/pdf2/ssn`).
     pub(crate) ssn_ref: Ref,
-    /// The ref of the custom krilla namespace used for role mapping.
-    pub(crate) krilla_ref: Ref,
 }
 
 #[derive(Default)]
