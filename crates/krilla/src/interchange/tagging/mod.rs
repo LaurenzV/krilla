@@ -631,9 +631,6 @@ impl TagKind {
             Self::Formula(_) => write_kind_compat(sc, struct_elem, StructRole2::Formula),
             Self::Form(_) => write_kind_compat(sc, struct_elem, StructRole2::Form),
             Self::NonStruct(_) => write_kind_compat(sc, struct_elem, StructRole2::NonStruct),
-            // Custom structure roles that are registered in the `RoleMap`.
-            Self::Datetime(_) => write_kind_custom(sc, struct_elem, Name(b"Datetime")),
-            Self::Terms(_) => write_kind_custom(sc, struct_elem, Name(b"Terms")),
             // PDF 2.0 structure roles that are conditionally registered.
             Self::Title(_) => write_kind_rolemapped(sc, struct_elem, StructRole2::Title),
             Self::Strong(_) => write_kind_rolemapped(sc, struct_elem, StructRole2::Strong),
@@ -694,8 +691,6 @@ impl TagKind {
             Self::Formula(_) => PdfVersion::Pdf14,
             Self::Form(_) => PdfVersion::Pdf14,
             Self::NonStruct(_) => PdfVersion::Pdf14,
-            Self::Datetime(_) => PdfVersion::Pdf14,
-            Self::Terms(_) => PdfVersion::Pdf14,
             Self::Title(_) => PdfVersion::Pdf14,
             Self::Strong(_) => PdfVersion::Pdf14,
             Self::Em(_) => PdfVersion::Pdf14,
@@ -742,15 +737,6 @@ fn write_kind_rolemapped(
         struct_elem.custom_kind(role.to_name(&mut [0; 6]));
     } else {
         struct_elem.kind_2(role, sc.pdf2_ns.ssn_ref);
-    }
-}
-
-/// Write a custom role-mapped structure role. If serializing a PDF 2.0 document
-/// also write the custom krilla namespace.
-fn write_kind_custom(sc: &mut SerializeContext, struct_elem: &mut StructElement, name: Name) {
-    struct_elem.custom_kind(name);
-    if sc.serialize_settings().pdf_version() >= PdfVersion::Pdf20 {
-        struct_elem.namespace(sc.pdf2_ns.krilla_ref);
     }
 }
 
