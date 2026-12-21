@@ -13,7 +13,7 @@ use krilla::metadata::{DateTime, Metadata};
 use krilla::num::NormalizedF32;
 use krilla::outline::Outline;
 use krilla::page::Page;
-use krilla::paint::{Fill, FillRule, LinearGradient, SpreadMethod};
+use krilla::paint::{Fill, FillRule, LinearGradient, SpreadMethod, Stroke};
 use krilla::tagging::{Artifact, ArtifactType, ContentTag, SpanTag, TagGroup, TagKind, TagTree};
 use krilla::tagging::{ListNumbering, TableHeaderScope, Tag};
 use krilla::text::{Font, TextDirection};
@@ -24,10 +24,10 @@ use crate::embed::{embedded_file_impl, file_1};
 use crate::metadata::{custom_metadata, datetime};
 use crate::{
     blue_fill, check_snapshot, cmyk_fill, dummy_text_with_spans, green_fill, load_jpg_image,
-    load_png_image, loc, metadata_1, metadata_2, rect_to_path, red_fill, settings_1, settings_13,
-    settings_15, settings_17, settings_19, settings_20, settings_23, settings_24, settings_26,
-    settings_32, settings_33, settings_7, settings_8, settings_9, square_stream,
-    stops_with_2_solid_1, validation_errors, youtube_link, NOTO_SANS,
+    load_png_image, loc, metadata_1, metadata_2, rect_to_path, red_fill, restricted_font,
+    settings_1, settings_13, settings_15, settings_17, settings_19, settings_20, settings_23,
+    settings_24, settings_26, settings_32, settings_33, settings_36, settings_7, settings_8,
+    settings_9, square_stream, stops_with_2_solid_1, validation_errors, youtube_link, NOTO_SANS,
 };
 use crate::{Document, SerializeSettings};
 
@@ -213,6 +213,83 @@ fn validate_pdf_a_notdef_glyph() {
             "你".to_string()
         )]
     )
+}
+
+#[test]
+fn validate_pdf_a_restricted_font() {
+    let mut document = pdfa_document();
+    let mut page = document.start_page();
+    let mut surface = page.surface();
+    let font = restricted_font(&NOTO_SANS);
+
+    surface.draw_text(
+        Point::from_xy(0.0, 100.0),
+        font.clone(),
+        20.0,
+        "Ag",
+        false,
+        TextDirection::Auto,
+    );
+    surface.finish();
+    page.finish();
+
+    assert_eq!(
+        validation_errors(document.finish()),
+        vec![ValidationError::RestrictedLicense(font)]
+    )
+}
+
+#[test]
+fn validate_pdf_a_restricted_font_paths_notdef() {
+    let mut document = Document::new_with(settings_36());
+    let mut page = document.start_page();
+    let mut surface = page.surface();
+    let font = restricted_font(&NOTO_SANS);
+
+    surface.set_stroke(Some(Stroke::default()));
+    surface.draw_text(
+        Point::from_xy(0.0, 100.0),
+        font.clone(),
+        20.0,
+        "你",
+        false,
+        TextDirection::Auto,
+    );
+    surface.finish();
+    page.finish();
+
+    assert_eq!(
+        validation_errors(document.finish()),
+        vec![ValidationError::ContainsNotDefGlyph(
+            font,
+            None,
+            "你".to_string()
+        )]
+    )
+}
+
+#[snapshot(settings_36)]
+fn validate_pdf_a_restricted_font_type3(page: &mut Page) {
+    let font = restricted_font(&NOTO_SANS);
+    let mut surface = page.surface();
+
+    surface.draw_text(
+        Point::from_xy(0.0, 50.0),
+        font.clone(),
+        20.0,
+        "Ag",
+        false,
+        TextDirection::Auto,
+    );
+    surface.set_stroke(Some(Stroke::default()));
+    surface.draw_text(
+        Point::from_xy(0.0, 100.0),
+        font,
+        20.0,
+        "Ag",
+        false,
+        TextDirection::Auto,
+    );
 }
 
 #[test]

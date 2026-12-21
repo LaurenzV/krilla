@@ -35,7 +35,9 @@ use crate::pdf::{PdfDocument, PdfSerializerContext};
 use crate::resource;
 use crate::resource::{Resource, Resourceable};
 use crate::surface::{Location, Surface};
-use crate::text::{Font, FontContainer, FontIdentifier, GlyphId, StandardFont};
+use crate::text::{
+    Font, FontContainer, FontIdentifier, GlyphId, RestrictedFontPolicy, StandardFont,
+};
 use crate::util::{NameExt, SipHashable};
 
 const STR_LEN: usize = 32767;
@@ -170,11 +172,18 @@ pub struct SerializeSettings {
     /// just use the default function which doesn't render them at all. If you do want this, it
     /// is recommended that you use the function provided by the `krilla-svg` crate.
     pub render_svg_glyph_fn: RenderSvgGlyphFn,
+    /// How to handle fonts that only permit restricted license embedding.
+    pub restricted_font_policy: RestrictedFontPolicy,
 }
 
 pub type RenderSvgGlyphFn = fn(&[u8], rgb::Color, GlyphId, (f32, f32), &mut Surface) -> Option<()>;
 
 impl SerializeSettings {
+    pub(crate) fn should_convert_font_to_type3(&self, font: &Font) -> bool {
+        self.restricted_font_policy == RestrictedFontPolicy::ConvertToType3
+            && font.has_restricted_license()
+    }
+
     pub(crate) fn pdf_version(&self) -> PdfVersion {
         self.configuration.version()
     }
@@ -202,6 +211,7 @@ impl Default for SerializeSettings {
             configuration: Configuration::default(),
             enable_tagging: true,
             render_svg_glyph_fn: |_, _, _, _, _| None,
+            restricted_font_policy: RestrictedFontPolicy::default(),
         }
     }
 }
@@ -506,10 +516,11 @@ impl SerializeContext {
     }
 
     pub(crate) fn register_font_container(&mut self, font: Font) -> Rc<RefCell<FontContainer>> {
+        let settings = &self.serialize_settings;
         self.global_objects
             .font_map
             .entry(font.clone())
-            .or_insert_with(|| Rc::new(RefCell::new(FontContainer::new(font.clone()))))
+            .or_insert_with(|| Rc::new(RefCell::new(FontContainer::new(font.clone(), settings))))
             .clone()
     }
 
