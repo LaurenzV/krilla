@@ -215,6 +215,38 @@ fn validate_pdf_a_notdef_glyph() {
     )
 }
 
+fn type3_shape_glyphs_impl(page: &mut Page) {
+    let font = Font::new(NOTO_SANS.clone(), 0)
+        .unwrap()
+        .with_type3_shape_glyphs(true);
+    let mut surface = page.surface();
+
+    surface.set_fill(Some(red_fill(1.0)));
+    surface.draw_text(
+        Point::from_xy(0.0, 100.0),
+        font,
+        20.0,
+        "Shape glyphs",
+        false,
+        TextDirection::Auto,
+    );
+}
+
+#[snapshot(settings_19)]
+fn validate_pdf_a1b_type3_shape_glyphs(page: &mut Page) {
+    type3_shape_glyphs_impl(page);
+}
+
+#[snapshot(settings_9)]
+fn validate_pdf_a2u_type3_shape_glyphs(page: &mut Page) {
+    type3_shape_glyphs_impl(page);
+}
+
+#[snapshot(settings_26)]
+fn validate_pdf_a4_type3_shape_glyphs(page: &mut Page) {
+    type3_shape_glyphs_impl(page);
+}
+
 #[test]
 fn validate_pdfa2u_text_with_location() {
     let mut document = Document::new_with(settings_9());

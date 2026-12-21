@@ -4,13 +4,14 @@ use std::ops::DerefMut;
 
 use pdf_writer::types::{FontFlags, UnicodeCmap};
 use pdf_writer::writers::WMode;
-use pdf_writer::{Finish, Name, Ref, Str};
+use pdf_writer::{Chunk, Finish, Name, Ref, Str};
 use rustc_hash::FxHashMap;
 
 use super::{FontIdentifier, Type3Identifier};
 use crate::chunk_container::ChunkContainer;
 use crate::color::rgb;
 use crate::configure::PdfVersion;
+use crate::content::write_path;
 use crate::geom::Path;
 use crate::geom::{Rect, Transform};
 use crate::graphics::paint::Fill;
@@ -22,6 +23,7 @@ use crate::surface::Location;
 use crate::text::cid::write_cmap_entry;
 use crate::text::cid::{CMAP_NAME, IDENTITY_H, SYSTEM_INFO};
 use crate::text::outline::glyph_path;
+use crate::text::should_outline;
 use crate::text::GlyphId;
 use crate::text::{self, Font, Palette};
 use crate::util::NameExt;
@@ -47,6 +49,26 @@ impl ColoredGlyph {
             glyph_id,
             context_color,
             font_palette: font_palette.filter(|p| !p.is_default()),
+        }
+    }
+
+    /// Whether the glyph is written as a shape glyph, i.e. a glyph that has no color
+    /// of its own and is painted with the fill that is active when the text is shown.
+    pub(crate) fn is_shape_glyph(&self, font: &Font) -> bool {
+        font.type3_shape_glyphs() && should_outline(font, self.glyph_id)
+    }
+
+    /// A shape glyph looks the same regardless of the context color and the font palette,
+    /// so we drop them to not write the same glyph more than once.
+    pub(crate) fn normalized(self, font: &Font) -> ColoredGlyph {
+        if self.is_shape_glyph(font) {
+            Self {
+                glyph_id: self.glyph_id,
+                context_color: rgb::Color::black(),
+                font_palette: None,
+            }
+        } else {
+            self
         }
     }
 }
@@ -150,6 +172,15 @@ impl Type3Font {
             .iter()
             .enumerate()
             .map(|(index, glyph)| {
+                if glyph.is_shape_glyph(&self.font) {
+                    return self.serialize_shape_glyph(
+                        sc,
+                        &mut stream_chunk,
+                        &mut font_bbox,
+                        index,
+                    );
+                }
+
                 let mut stream_surface =
                     StreamBuilder::new(sc, chunk_container, Transform::identity());
                 let mut surface = stream_surface.surface();
@@ -174,7 +205,8 @@ impl Type3Font {
                     // The problem with those is that they seemingly have very bad viewer support. For
                     // example, filled glyphs with gradients become broken in some viewers,
                     // and stroking does not work at all consistently. Because of this,
-                    // we don't bother trying to implement it for now.
+                    // we only write them if the user explicitly asked for it, see
+                    // `Font::with_type3_shape_glyphs`.
 
                     // If this is the case (i.e. no color glyph was drawn, either because no table
                     // exists or an error occurred, the surface is guaranteed to be empty.
@@ -384,6 +416,53 @@ impl Type3Font {
         cmap.writing_mode(WMode::Horizontal);
         cmap.finish();
         chunk_container.streams.fonts.push(stream_chunk);
+    }
+}
+
+impl Type3Font {
+    /// Write the glyph procedure of a shape glyph. It consists only of the `d1` operator
+    /// and the filled outline, so that the glyph is painted with the fill that is active
+    /// when the text is shown.
+    fn serialize_shape_glyph(
+        &self,
+        sc: &mut SerializeContext,
+        stream_chunk: &mut Chunk,
+        font_bbox: &mut Rect,
+        index: usize,
+    ) -> Ref {
+        let path = glyph_path(self.font.clone(), self.glyphs[index].glyph_id);
+        // Glyphs without an outline (like a space) have an empty bbox.
+        let bbox = path
+            .as_ref()
+            .map(|p| Rect::from_tsp(p.bounds()))
+            .filter(|b| b.width() > 0.0 && b.height() > 0.0);
+
+        let mut content = sc.new_content();
+        // No operator that sets a color is allowed after `d1`, which is exactly what we
+        // want here.
+        let (ll_x, ll_y, ur_x, ur_y) = bbox
+            .map(|b| (b.left(), b.top(), b.right(), b.bottom()))
+            .unwrap_or_default();
+        content.start_shape_glyph(self.widths[index], ll_x, ll_y, ur_x, ur_y);
+
+        if let (Some(path), Some(bbox)) = (path, bbox) {
+            font_bbox.expand(&bbox);
+            write_path(&mut content, path.segments());
+            content.fill_nonzero();
+        }
+
+        let stream = content.finish();
+        let font_stream = FilterStreamBuilder::new_from_content_stream(
+            stream.as_slice(),
+            &sc.serialize_settings(),
+        )
+        .finish(&sc.serialize_settings());
+
+        let stream_ref = sc.new_ref();
+        let mut stream = stream_chunk.stream(stream_ref, font_stream.encoded_data());
+        font_stream.write_filters(stream.deref_mut());
+
+        stream_ref
     }
 }
 
