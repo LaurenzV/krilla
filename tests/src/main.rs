@@ -409,6 +409,36 @@ pub fn load_custom_image_with_icc(name: &str, icc: Vec<u8>) -> Image {
     .unwrap()
 }
 
+/// Replace the name table of a (non-collection) font with one that only contains the given
+/// PostScript name.
+pub fn font_with_postscript_name(font: &[u8], postscript_name: &str) -> Data {
+    let string = postscript_name
+        .encode_utf16()
+        .flat_map(u16::to_be_bytes)
+        .collect::<Vec<_>>();
+    // Format 0 with a single record (Windows, Unicode BMP, en-US, name ID 6).
+    let mut name = [0, 1, 18, 3, 1, 0x409, 6, string.len() as u16, 0]
+        .into_iter()
+        .flat_map(u16::to_be_bytes)
+        .collect::<Vec<_>>();
+    name.extend(string);
+
+    // Append the new table and point the table record of the old one to it.
+    let mut font = font.to_vec();
+    font.resize(font.len().next_multiple_of(4), 0);
+    let num_tables = u16::from_be_bytes([font[4], font[5]]) as usize;
+    let record = (0..num_tables)
+        .map(|i| 12 + 16 * i)
+        .find(|&r| &font[r..r + 4] == b"name")
+        .unwrap();
+    let (offset, length) = (font.len() as u32, name.len() as u32);
+    font[record + 8..record + 12].copy_from_slice(&offset.to_be_bytes());
+    font[record + 12..record + 16].copy_from_slice(&length.to_be_bytes());
+    font.extend(name);
+
+    font.into()
+}
+
 fn write_snapshot_to_store(name: &str, content: &[u8]) {
     let mut path = STORE_PATH.clone().join("snapshots");
     let _ = std::fs::create_dir_all(&path);
