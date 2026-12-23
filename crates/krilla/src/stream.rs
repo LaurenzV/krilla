@@ -25,6 +25,7 @@
 //! [`Mask`]: crate::graphics::mask::Mask
 
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::ops::DerefMut;
 
 use flate2::write::ZlibEncoder;
@@ -462,16 +463,55 @@ fn deflate_encode_memoized(data: &[u8]) -> Vec<u8> {
 }
 
 pub(crate) fn deflate_encode(data: &[u8]) -> Vec<u8> {
-    use std::io::Write;
-
-    let mut e = deflate_encoder();
-    e.write_all(data).unwrap();
-    e.finish().unwrap()
+    let mut encoder = DeflateEncoder::new();
+    encoder.write_all(data);
+    encoder.finish()
 }
 
-pub(crate) fn deflate_encoder() -> ZlibEncoder<Vec<u8>> {
-    const COMPRESSION_LEVEL: u8 = 6;
-    ZlibEncoder::new(Vec::new(), Compression::new(COMPRESSION_LEVEL as u32))
+thread_local! {
+    static DEFLATE_ENCODER_POOL: RefCell<Vec<ZlibEncoder<Vec<u8>>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Zlib encoder taken from a thread-local pool, since setting up a fresh compressor
+/// state costs far more than compressing a typical small stream.
+pub(crate) struct DeflateEncoder(ZlibEncoder<Vec<u8>>);
+
+impl DeflateEncoder {
+    const MAX_POOLED: usize = 4;
+
+    pub(crate) fn new() -> Self {
+        let pooled = DEFLATE_ENCODER_POOL.with_borrow_mut(Vec::pop);
+        Self(pooled.unwrap_or_else(|| {
+            const COMPRESSION_LEVEL: u32 = 6;
+            ZlibEncoder::new(Vec::new(), Compression::new(COMPRESSION_LEVEL))
+        }))
+    }
+
+    pub(crate) fn write_all(&mut self, data: &[u8]) {
+        std::io::Write::write_all(&mut self.0, data).unwrap();
+    }
+
+    pub(crate) fn finish(mut self) -> Vec<u8> {
+        let output = self.0.reset(Vec::new()).unwrap();
+        DEFLATE_ENCODER_POOL.with_borrow_mut(|pool| {
+            if pool.len() < Self::MAX_POOLED {
+                pool.push(self.0);
+            }
+        });
+        output
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn deflate_encode_is_stable_across_pooled_resets() {
+        let payload = b"krilla-deflate-pool-regression-payload-0123456789";
+        let first = super::deflate_encode(payload);
+        let second = super::deflate_encode(payload);
+        assert_eq!(first, second);
+        assert!(!first.is_empty());
+    }
 }
 
 fn hex_encode(data: &[u8]) -> Vec<u8> {
