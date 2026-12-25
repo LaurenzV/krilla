@@ -43,6 +43,48 @@ fn path_with_cmyk(page: &mut Page) {
     surface.draw_path(&path);
 }
 
+// The width and height should not have more decimals than the coordinates.
+#[snapshot]
+fn path_rect_with_decimals(page: &mut Page) {
+    let mut surface = page.surface();
+    surface.set_fill(Some(red_fill(1.0)));
+    surface.draw_path(&rect_to_path(20.228, 26.406, 20.459, 122.417));
+    surface.draw_path(&rect_to_path(151.748, 22.41, 151.516, 26.4));
+}
+
+// None of these are equivalent to the `re` operator.
+#[snapshot]
+fn path_not_quite_rect(page: &mut Page) {
+    let mut surface = page.surface();
+    surface.set_stroke(Some(red_stroke(1.0, 2.0)));
+
+    // Not closed.
+    let mut builder = PathBuilder::new();
+    builder.move_to(20.0, 20.0);
+    builder.line_to(80.0, 20.0);
+    builder.line_to(80.0, 80.0);
+    builder.line_to(20.0, 80.0);
+    surface.draw_path(&builder.finish().unwrap());
+
+    // Starts with a vertical line, so dashes would start elsewhere.
+    let mut builder = PathBuilder::new();
+    builder.move_to(120.0, 20.0);
+    builder.line_to(120.0, 80.0);
+    builder.line_to(180.0, 80.0);
+    builder.line_to(180.0, 20.0);
+    builder.close();
+    surface.draw_path(&builder.finish().unwrap());
+
+    // Not axis-aligned.
+    let mut builder = PathBuilder::new();
+    builder.move_to(20.0, 120.0);
+    builder.line_to(80.0, 120.0);
+    builder.line_to(90.0, 180.0);
+    builder.line_to(30.0, 180.0);
+    builder.close();
+    surface.draw_path(&builder.finish().unwrap());
+}
+
 #[visreg(all, width = 160, height = 160)]
 fn path_with_cmyk(surface: &mut Surface) {
     surface.push_transform(&Transform::from_translate(-20.0, -20.0));
