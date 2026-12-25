@@ -236,7 +236,7 @@ endobj
 
 13 0 obj
 <<
-  /Length 1168
+  /Length 1083
 >>
 stream
 /Span <<
@@ -275,11 +275,7 @@ EMC
 q
 1 0 0 -1 0 842 cm
 0 g
-50 50 m
-100 50 l
-100 100 l
-50 100 l
-h
+50 50 50 50 re
 f
 Q
 EMC
@@ -287,11 +283,7 @@ EMC
   /MCID 2
 >> BDC
 q
-100 742 m
-300 742 l
-300 542 l
-100 542 l
-h
+100 742 200 -200 re
 W
 n
 q
@@ -306,22 +298,14 @@ Q
 q
 1 0 0 -1 100 742 cm
 0 0.5019608 0 rg
-20 20 m
-180 20 l
-180 180 l
-20 180 l
-h
+20 20 160 160 re
 f
 Q
 q
 1 0 0 -1 100 742 cm
 0 G
 4 M
-1 1 m
-199 1 l
-199 199 l
-1 199 l
-h
+1 1 198 198 re
 S
 Q
 Q
@@ -441,14 +425,14 @@ xref
 0000001579 00000 n
 0000002493 00000 n
 0000006284 00000 n
-0000007508 00000 n
-0000010823 00000 n
+0000007423 00000 n
+0000010738 00000 n
 trailer
 <<
   /Size 16
   /Root 15 0 R
-  /ID [(sMN25GbHojnrs3aQOgSfOQ==) (sMN25GbHojnrs3aQOgSfOQ==)]
+  /ID [(2oLvuKq7OCScjWbTAA6zbg==) (2oLvuKq7OCScjWbTAA6zbg==)]
 >>
 startxref
-10959
+10874
 %%EOF

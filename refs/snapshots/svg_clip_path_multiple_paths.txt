@@ -60,15 +60,11 @@ endobj
 
 8 0 obj
 <<
-  /Length 77
+  /Length 61
 >>
 stream
 q
-0 200 m
-200 200 l
-200 0 l
-0 0 l
-h
+0 200 200 -200 re
 W
 n
 q
@@ -82,7 +78,7 @@ endobj
 
 9 0 obj
 <<
-  /Length 95
+  /Length 53
   /Type /XObject
   /Subtype /Form
   /Resources 3 0 R
@@ -96,20 +92,12 @@ endobj
 stream
 q
 0 g
-20 20 m
-120 20 l
-120 120 l
-20 120 l
-h
+20 20 100 100 re
 f
 Q
 q
 0 g
-80 80 m
-180 80 l
-180 180 l
-80 180 l
-h
+80 80 100 100 re
 f
 Q
 endstream
@@ -117,7 +105,7 @@ endobj
 
 10 0 obj
 <<
-  /Length 43
+  /Length 24
   /Type /XObject
   /Subtype /Form
   /Resources 4 0 R
@@ -131,11 +119,7 @@ endobj
 stream
 q
 0 g
-0 0 m
-200 0 l
-200 200 l
-0 200 l
-h
+0 0 200 200 re
 f
 Q
 endstream
@@ -159,15 +143,15 @@ xref
 0000000391 00000 n
 0000000450 00000 n
 0000000565 00000 n
-0000000695 00000 n
-0000000994 00000 n
-0000001240 00000 n
+0000000679 00000 n
+0000000936 00000 n
+0000001163 00000 n
 trailer
 <<
   /Size 12
   /Root 11 0 R
-  /ID [(N/47cbknngDxeSGHVn0K3A==) (N/47cbknngDxeSGHVn0K3A==)]
+  /ID [(ErgIRlAp3msV1Zcx0JgLYA==) (ErgIRlAp3msV1Zcx0JgLYA==)]
 >>
 startxref
-1295
+1218
 %%EOF

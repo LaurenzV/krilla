@@ -300,7 +300,7 @@ impl ContentBuilder {
                 sc,
                 chunk_container,
             );
-            sb.content_draw_path(path.segments());
+            sb.content_draw_path(path);
 
             match fill_rule {
                 FillRule::NonZero => sb.content.fill_nonzero(),
@@ -314,7 +314,7 @@ impl ContentBuilder {
                          stroke: &Stroke,
                          stroke_bbox: Rect| {
             sb.content_set_stroke_properties(stroke_bbox, stroke, sc, chunk_container);
-            sb.content_draw_path(path.segments());
+            sb.content_draw_path(path);
             sb.content.stroke();
         };
 
@@ -332,7 +332,7 @@ impl ContentBuilder {
                 chunk_container,
             );
             sb.content_set_stroke_properties(stroke_bbox, stroke, sc, chunk_container);
-            sb.content_draw_path(path.segments());
+            sb.content_draw_path(path);
 
             match fill_rule {
                 FillRule::NonZero => sb.content.fill_nonzero_and_stroke(),
@@ -389,10 +389,10 @@ impl ContentBuilder {
     pub(crate) fn push_clip_path(&mut self, path: &Path, clip_rule: &FillRule) {
         self.content_save_state();
         self.content_draw_path(
-            path.clone()
+            &path
+                .clone()
                 .transform(self.cur_transform_with_root_transform().to_tsp())
-                .unwrap()
-                .segments(),
+                .unwrap(),
         );
 
         match clip_rule {
@@ -1288,7 +1288,12 @@ impl ContentBuilder {
         }
     }
 
-    fn content_draw_path(&mut self, path_data: impl Iterator<Item = PathSegment>) {
+    fn content_draw_path(&mut self, path: &Path) {
+        if let Some([x, y, width, height]) = as_rect(path) {
+            self.content.rect(x, y, width, height);
+            return;
+        }
+
         // Taken from resvg
         fn calc(n1: f32, n2: f32) -> f32 {
             (n1 + n2 * 2.0) / 3.0
@@ -1296,7 +1301,7 @@ impl ContentBuilder {
 
         let mut p_prev = None;
 
-        for operation in path_data {
+        for operation in path.segments() {
             match operation {
                 PathSegment::MoveTo(p) => {
                     self.content.move_to(p.x, p.y);
@@ -1384,6 +1389,59 @@ fn get_glyphs_bbox(glyphs: &[impl Glyph], x: f32, y: f32, size: f32, font: Font)
     }
 
     Rect::from_ltrb(bl, bt, br, bb).unwrap()
+}
+
+/// If the path is a rectangle that can be drawn with the `re` operator, return its x, y, width
+/// and height.
+///
+/// The PDF specification defines `x y w h re` as a move to `(x, y)`, lines to `(x + w, y)`,
+/// `(x + w, y + h)` and `(x, y + h)`, and closing the path. We only convert paths that consist of
+/// exactly those segments, so that the direction of the path and the start of the dash pattern
+/// don't change.
+fn as_rect(path: &Path) -> Option<[f32; 4]> {
+    const VERBS: [PathVerb; 5] = [
+        PathVerb::Move,
+        PathVerb::Line,
+        PathVerb::Line,
+        PathVerb::Line,
+        PathVerb::Close,
+    ];
+
+    if path.verbs() != VERBS {
+        return None;
+    }
+
+    let &[p0, p1, p2, p3] = path.points() else {
+        return None;
+    };
+
+    if p1.y != p0.y || p2.x != p1.x || p3.y != p2.y || p3.x != p0.x {
+        return None;
+    }
+
+    Some([p0.x, p0.y, rect_extent(p0.x, p2.x), rect_extent(p0.y, p2.y)])
+}
+
+/// The distance between two coordinates, with as few decimals as possible.
+///
+/// Just subtracting the numbers results in rounding errors that need many digits, for example
+/// `20.459 - 20.228 = 0.23100090`. Therefore, use the shortest number that yields exactly `end`
+/// when added to `start`. Even the smallest deviation can matter, as it can move an edge across a
+/// pixel boundary.
+fn rect_extent(start: f32, end: f32) -> f32 {
+    let extent = end as f64 - start as f64;
+
+    let mut scale = 1.0;
+    // `f32` has at most 9 significant digits.
+    for _ in 0..9 {
+        let rounded = ((extent * scale).round() / scale) as f32;
+        if start + rounded == end {
+            return rounded;
+        }
+        scale *= 10.0;
+    }
+
+    extent as f32
 }
 
 pub(crate) fn set_solid_fill(content: &mut Content, color_space: ContentColorSpace, color: &Color) {

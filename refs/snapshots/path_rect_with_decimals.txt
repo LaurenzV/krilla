@@ -1,0 +1,77 @@
+%PDF-1.7
+%AAAA
+
+1 0 obj
+<<
+  /Type /Pages
+  /Count 1
+  /Kids [3 0 R]
+>>
+endobj
+
+2 0 obj
+<<
+  /ProcSet [/PDF /Text /ImageC /ImageB]
+>>
+endobj
+
+3 0 obj
+<<
+  /Type /Page
+  /Resources 2 0 R
+  /MediaBox [0 0 200 200]
+  /Parent 1 0 R
+  /Contents 4 0 R
+>>
+endobj
+
+4 0 obj
+<<
+  /Length 188
+>>
+stream
+q
+1 0 0 -1 0 200 cm
+1 0 0 rg
+20.228 26.406 0.230999 96.011 re
+f
+Q
+q
+1 0 0 -1 0 200 cm
+1 0 0 rg
+151.748 22.41 -0.232 3.99 re
+f
+Q
+q
+1 0 0 -1 0 200 cm
+1 0 0 rg
+60.000004 40 80.00001 20 re
+f
+Q
+endstream
+endobj
+
+5 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+>>
+endobj
+
+xref
+0 6
+0000000000 65535 f
+0000000016 00000 n
+0000000080 00000 n
+0000000142 00000 n
+0000000257 00000 n
+0000000499 00000 n
+trailer
+<<
+  /Size 6
+  /Root 5 0 R
+  /ID [(Yw5UVfyyftOEaEoVEzhojA==) (Yw5UVfyyftOEaEoVEzhojA==)]
+>>
+startxref
+553
+%%EOF
