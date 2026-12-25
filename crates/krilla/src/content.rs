@@ -1425,18 +1425,18 @@ fn as_rect(path: &Path) -> Option<[f32; 4]> {
 /// The distance between two coordinates, with as few decimals as possible.
 ///
 /// Just subtracting the numbers results in rounding errors that need many digits, for example
-/// `20.459 - 20.228 = 0.23100090`. Therefore, use the shortest number that yields `end` when added
-/// to `start`, within the precision that `f32` has for those coordinates.
+/// `20.459 - 20.228 = 0.23100090`. Therefore, use the shortest number that yields exactly `end`
+/// when added to `start`. Even the smallest deviation can matter, as it can move an edge across a
+/// pixel boundary.
 fn rect_extent(start: f32, end: f32) -> f32 {
     let extent = end as f64 - start as f64;
-    let tolerance = start.abs().max(end.abs()) as f64 * f32::EPSILON as f64;
 
     let mut scale = 1.0;
     // `f32` has at most 9 significant digits.
     for _ in 0..9 {
-        let rounded = (extent * scale).round() / scale;
-        if (rounded - extent).abs() <= tolerance {
-            return rounded as f32;
+        let rounded = ((extent * scale).round() / scale) as f32;
+        if start + rounded == end {
+            return rounded;
         }
         scale *= 10.0;
     }

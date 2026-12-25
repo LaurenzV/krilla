@@ -50,6 +50,8 @@ fn path_rect_with_decimals(page: &mut Page) {
     surface.set_fill(Some(red_fill(1.0)));
     surface.draw_path(&rect_to_path(20.228, 26.406, 20.459, 122.417));
     surface.draw_path(&rect_to_path(151.748, 22.41, 151.516, 26.4));
+    // A width of 80 would be shorter, but move the right edge to 140.
+    surface.draw_path(&rect_to_path(60.000004, 40.0, 140.00002, 60.0));
 }
 
 // None of these are equivalent to the `re` operator.
