@@ -206,7 +206,9 @@ impl ContentBuilder {
     }
 
     pub(crate) fn expand_bbox(&mut self, new_bbox: Rect) {
-        let new_bbox = self.graphics_states.transform_bbox(new_bbox);
+        let Some(new_bbox) = self.graphics_states.transform_bbox(new_bbox) else {
+            return;
+        };
         if let Some(bbox) = &mut self.bbox {
             bbox.expand(&new_bbox);
         } else {
