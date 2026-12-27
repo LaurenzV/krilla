@@ -241,11 +241,14 @@ impl GraphicsStates {
         self.cur_mut().concat_transform(transform);
     }
 
-    pub(crate) fn transform_bbox(&self, bbox: Rect) -> Rect {
+    pub(crate) fn transform_bbox(&self, bbox: Rect) -> Option<Rect> {
         // Important: This does not take the root transform of the
         // corresponding ContentBuilder into account, because we
         // want it to be in krilla coordinates, not in PDF
         // coordinates.
-        bbox.transform(self.cur().transform()).unwrap()
+        // A degenerate transform (e.g. from a bitmap glyph with a zero
+        // ppem) can make this fail; callers should skip such geometry
+        // instead of panicking.
+        bbox.transform(self.cur().transform())
     }
 }

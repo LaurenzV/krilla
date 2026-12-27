@@ -105,7 +105,15 @@ fn get_expanded_bbox(mut bbox: Rect, shading_transform: Transform) -> Rect {
     // We need to make sure the shading covers the whole bbox of the object after
     // the transform as been applied. In order to know that, we need to calculate the
     // resulting bbox from the inverted transform.
-    bbox.expand(&bbox.transform(shading_transform.invert().unwrap()).unwrap());
+    // A degenerate (e.g. zero-scale) shading transform has no inverse, and
+    // transforming by it can also fail. In that case, fall back to the
+    // original bbox instead of panicking on untrusted font data.
+    if let Some(expanded) = shading_transform
+        .invert()
+        .and_then(|inverse| bbox.transform(inverse))
+    {
+        bbox.expand(&expanded);
+    }
     bbox
 }
 
@@ -855,4 +863,17 @@ fn serialize_exponential(
     exp.n(1.0);
     exp.finish();
     root_ref
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geom::Rect;
+
+    #[test]
+    fn expanded_bbox_with_zero_scale_transform() {
+        let bbox = Rect::from_xywh(0.0, 0.0, 100.0, 100.0).unwrap();
+        let expanded = get_expanded_bbox(bbox, Transform::from_scale(0.0, 0.0));
+        assert_eq!(expanded, bbox);
+    }
 }

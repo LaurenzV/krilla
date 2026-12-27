@@ -9,12 +9,23 @@ use crate::text::GlyphId;
 
 pub(crate) fn has_bitmap_data(font: &Font, glyph: GlyphId) -> bool {
     // We only support PNG.
-    get_bitmap_glyph(font, glyph).is_some_and(|b| matches!(b.data, BitmapData::Png(_)))
+    get_bitmap_glyph(font, glyph)
+        .is_some_and(|b| matches!(b.data, BitmapData::Png(_)) && has_valid_ppem(&b))
 }
 
 pub(crate) fn get_bitmap_glyph(font: &Font, glyph: GlyphId) -> Option<BitmapGlyph<'_>> {
     let bitmap_strikes = font.font_ref().bitmap_strikes();
     bitmap_strikes.glyph_for_size(skrifa::instance::Size::unscaled(), glyph.to_skrifa())
+}
+
+fn has_valid_ppem(bitmap_glyph: &BitmapGlyph<'_>) -> bool {
+    // A strike with a zero (or non-finite) ppem would produce a degenerate
+    // image transform. Treat such glyphs as having no bitmap data so the
+    // caller can fall back to another representation.
+    bitmap_glyph.ppem_x.is_finite()
+        && bitmap_glyph.ppem_y.is_finite()
+        && bitmap_glyph.ppem_x > 0.0
+        && bitmap_glyph.ppem_y > 0.0
 }
 
 /// Draw a bitmap-based glyph on a surface.
@@ -28,6 +39,10 @@ pub(crate) fn draw_glyph(font: Font, glyph: GlyphId, surface: &mut Surface) -> O
         bitmap_strikes.glyph_for_size(skrifa::instance::Size::unscaled(), glyph.to_skrifa())?;
 
     let upem = metrics.units_per_em as f32;
+
+    if !has_valid_ppem(&bitmap_glyph) {
+        return None;
+    }
 
     match bitmap_glyph.data {
         BitmapData::Png(data) => {
