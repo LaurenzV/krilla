@@ -78,3 +78,19 @@ fn destination_named_sorting(d: &mut Document) {
         );
     }
 }
+
+#[snapshot(document)]
+fn destination_xyz_zoom(d: &mut Document) {
+    let dest = XyzDestination::new(0, Point::from_xy(100.0, 100.0));
+    let mut page = d.start_page();
+
+    for (x, zoom) in [(0.0, None), (100.0, Some(2.5)), (200.0, Some(1.0))] {
+        page.add_annotation(
+            LinkAnnotation::new(
+                Rect::from_xywh(x, 0.0, 100.0, 100.0).unwrap(),
+                Target::Destination(dest.clone().with_zoom(zoom).into()),
+            )
+            .into(),
+        );
+    }
+}

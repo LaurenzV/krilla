@@ -80,10 +80,11 @@ impl NamedDestination {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct XyzDestRepr {
     page_index: usize,
     point: Point,
+    zoom: Option<f32>,
 }
 
 impl Hash for XyzDestRepr {
@@ -91,6 +92,7 @@ impl Hash for XyzDestRepr {
         self.page_index.hash(state);
         self.point.x.to_bits().hash(state);
         self.point.y.to_bits().hash(state);
+        self.zoom.map(f32::to_bits).hash(state);
     }
 }
 
@@ -99,6 +101,7 @@ impl PartialEq for XyzDestRepr {
         self.page_index == other.page_index
             && self.point.x == other.point.x
             && self.point.y == other.point.y
+            && self.zoom == other.zoom
     }
 }
 
@@ -119,7 +122,19 @@ impl XyzDestination {
     /// target page, and point indicates the specific location on that page that should be
     /// targeted. If the `page_index` is out of range, export will panic.
     pub fn new(page_index: usize, point: Point) -> Self {
-        Self(Arc::new(XyzDestRepr { page_index, point }))
+        Self(Arc::new(XyzDestRepr {
+            page_index,
+            point,
+            zoom: None,
+        }))
+    }
+
+    /// The zoom to show the page with when landing on this destination, 1.0 is 100%.
+    ///
+    /// `None` keeps the current zoom and is the default behavior.
+    pub fn with_zoom(mut self, zoom: Option<f32>) -> Self {
+        Arc::make_mut(&mut self.0).zoom = zoom;
+        self
     }
 
     pub(crate) fn serialize(
@@ -149,7 +164,7 @@ impl XyzDestination {
 
         destination
             .page(page_ref)
-            .xyz(mapped_point.x, mapped_point.y, None);
+            .xyz(mapped_point.x, mapped_point.y, self.0.zoom);
     }
 }
 
