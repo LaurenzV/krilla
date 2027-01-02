@@ -343,6 +343,9 @@ impl ChunkContainer {
 
             let mut config = properties.insert(Name(b"D")).dict();
 
+            // PDF/A-2 and later require every configuration dictionary to be named.
+            config.pair(Name(b"Name"), TextStr("Default"));
+
             // A viewer presents the groups listed in `/Order`, so a configuration without it
             // has an empty layers panel however many groups `/OCGs` holds. Flat, in
             // registration order.

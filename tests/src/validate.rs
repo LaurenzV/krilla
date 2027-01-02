@@ -88,6 +88,23 @@ pub fn validate_pdf_a_q_nesting_28() {
     );
 }
 
+#[snapshot(document, settings_7)]
+pub fn validate_pdf_a2b_optional_content(document: &mut Document) {
+    let visible = document.add_optional_content_group("Visible Layer", true);
+    let hidden = document.add_optional_content_group("Größe 入口", false);
+
+    let mut page = document.start_page();
+    let mut surface = page.surface();
+    surface.start_optional_content(visible);
+    surface.set_fill(Some(red_fill(1.0)));
+    surface.draw_path(&rect_to_path(20.0, 20.0, 80.0, 80.0));
+    surface.end_optional_content();
+    surface.start_optional_content(hidden);
+    surface.set_fill(Some(blue_fill(1.0)));
+    surface.draw_path(&rect_to_path(100.0, 100.0, 160.0, 160.0));
+    surface.end_optional_content();
+}
+
 #[test]
 pub fn validate_pdf_a1_optional_content() {
     let mut document = Document::new_with(settings_19());

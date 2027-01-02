@@ -673,7 +673,7 @@ impl SerializeContext {
             .indirect(ref_)
             .dict()
             .pair(Name(b"Type"), Name(b"OCG"))
-            .pair(Name(b"Name"), Str(name.as_bytes()));
+            .pair(Name(b"Name"), TextStr(name));
 
         self.global_objects
             .optional_content_groups

@@ -134,3 +134,17 @@ fn optional_content_groups_added_from_surface_while_drawing(d: &mut Document) {
     surface.finish();
     page.finish();
 }
+
+#[snapshot(document)]
+fn optional_content_non_ascii_name(d: &mut Document) {
+    let layer = d.add_optional_content_group("Größe 入口", true);
+
+    let mut page = d.start_page();
+    let mut surface = page.surface();
+    surface.start_optional_content(layer);
+    surface.set_fill(Some(red_fill(1.0)));
+    surface.draw_path(&rect_to_path(20.0, 20.0, 80.0, 80.0));
+    surface.end_optional_content();
+    surface.finish();
+    page.finish();
+}
